@@ -23,18 +23,22 @@
     "bd:desplegar": "prisma migrate deploy",
     "bd:reiniciar": "prisma migrate reset --force",
     "semilla": "tsx prisma/semilla.ts",
+    "semilla:inicial": "tsx prisma/semilla.ts --si-vacio",
     "pruebas": "vitest run"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
+    "dotenv": "^16.5.0",
     "jose": "^6.3.0",
     "lucide-react": "^1.88.0",
     "next": "15.5.29",
+    "prisma": "6.19.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -43,14 +47,11 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.0",
-    "dotenv": "^16.5.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "15.5.29",
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.2",
-    "prisma": "6.19.3",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

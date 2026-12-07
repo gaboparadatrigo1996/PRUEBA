@@ -21,6 +21,17 @@ function calcularPrecioBob(precioUsd: Prisma.Decimal, tipoCambio: Prisma.Decimal
 }
 
 async function ejecutarSemilla(): Promise<void> {
+  const soloSiVacio = process.argv.includes('--si-vacio');
+  if (soloSiVacio) {
+    const totalUsuarios = await prisma.usuario.count();
+    if (totalUsuarios > 0) {
+      console.warn(
+        `Base de datos ya inicializada (${totalUsuarios} usuarios existentes); se omite semilla automática.`
+      );
+      return;
+    }
+  }
+
   // 1. Usuarios iniciales (1 Supervisor y 2 Agentes)
   const hashSupervisor = await bcrypt.hash('Supervisor2026!', RONDAS_BCRYPT);
   const hashAgente = await bcrypt.hash('Agente2026!', RONDAS_BCRYPT);
