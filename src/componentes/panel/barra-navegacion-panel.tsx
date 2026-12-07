@@ -7,6 +7,7 @@ import {
   History,
   LayoutList,
   PlusCircle,
+  Tag,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -63,6 +64,13 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
           etiqueta: 'Historial revisado',
           activo: rutaActual === '/panel/supervisor' && vistaSupervisor === 'historial',
           icono: <History className="h-4 w-4 shrink-0" aria-hidden="true" />,
+        },
+        {
+          clave: 'supervisor-categorias',
+          href: '/panel/supervisor/categorias',
+          etiqueta: 'Categorías',
+          activo: rutaActual.startsWith('/panel/supervisor/categorias'),
+          icono: <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
       ];
 
