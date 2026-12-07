@@ -20,6 +20,7 @@ import {
   formatearFechaPublicacion,
   formatearPrecioBob,
   formatearPrecioUsd,
+  formatearUbicacion,
 } from '@/librerias/formato';
 import { obtenerSesion } from '@/librerias/sesion';
 import { obtenerDetallePropiedadParaSupervisor } from '@/servicios/servicio-revisiones';
@@ -64,7 +65,7 @@ export default async function PaginaDetalleRevisionSupervisor({
   }
 
   return (
-    <main className="space-y-6">
+    <main id="contenido-principal" tabIndex={-1} className="space-y-6 focus:outline-none">
       <div>
         <Link
           href="/panel/supervisor"
@@ -81,7 +82,7 @@ export default async function PaginaDetalleRevisionSupervisor({
           <div className="overflow-hidden rounded-3xl border border-[#d6d3cd] bg-white shadow-xs">
             <ImagenPropiedad
               src={propiedad.imagenPrincipal}
-              alt={`Fotografía principal de ${propiedad.titulo}`}
+              alt={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
               sizes="(max-width: 1024px) 100vw, 66vw"
               prioritaria
               etiquetaSinImagen="Propiedad registrada sin fotografía principal"
@@ -101,9 +102,7 @@ export default async function PaginaDetalleRevisionSupervisor({
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#ece7de] pb-5 text-sm text-[#57534e]">
               <p className="flex items-center gap-1.5 font-medium text-[#1c1917]">
                 <MapPin className="h-4 w-4 text-[#9a4a1c]" aria-hidden="true" />
-                <span>
-                  {propiedad.ciudad} — Zona {propiedad.zona}
-                </span>
+                <span>{formatearUbicacion(propiedad.ciudad, propiedad.zona)}</span>
               </p>
               <p className="flex items-center gap-1.5">
                 <User className="h-4 w-4 text-[#163832]" aria-hidden="true" />

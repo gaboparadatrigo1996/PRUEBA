@@ -9,6 +9,7 @@ import {
   formatearFechaPublicacion,
   formatearPrecioBob,
   formatearPrecioUsd,
+  formatearUbicacion,
 } from '@/librerias/formato';
 import { obtenerDetallePropiedadPublica } from '@/servicios/servicio-propiedades';
 import { esquemaIdUuid } from '@/validaciones/comunes';
@@ -66,9 +67,13 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-      {/* Ruta de navegación accesible (Modern Web Guidance) */}
-      <nav aria-label="Ruta de navegación" className="ruta-migas mb-6 text-sm text-[#57534e]">
+    <main
+      id="contenido-principal"
+      tabIndex={-1}
+      className="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:py-12"
+    >
+      {/* Migas de pan accesibles (Modern Web Guidance) */}
+      <nav aria-label="Migas de pan" className="ruta-migas mb-6 text-sm text-[#57534e]">
         <ol className="flex flex-wrap items-center">
           <li>
             <Link
@@ -104,7 +109,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
           <div className="overflow-hidden rounded-3xl border border-[#d6d3cd] bg-white shadow-sm">
             <ImagenPropiedad
               src={propiedad.imagenPrincipal}
-              alt={`Fotografía principal de ${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
+              alt={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
               sizes="(max-width: 1024px) 100vw, 66vw"
               prioritaria
               etiquetaSinImagen="Propiedad publicada sin fotografía principal"
@@ -127,9 +132,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#ece7de] pb-5 text-sm text-[#57534e]">
               <p className="flex items-center gap-1.5 font-medium text-[#1c1917]">
                 <MapPin className="h-4 w-4 shrink-0 text-[#9a4a1c]" aria-hidden="true" />
-                <span>
-                  {propiedad.ciudad} — Zona {propiedad.zona}
-                </span>
+                <span>{formatearUbicacion(propiedad.ciudad, propiedad.zona)}</span>
               </p>
               <p className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 shrink-0 text-[#163832]" aria-hidden="true" />

@@ -18,10 +18,7 @@ export function PiePagina() {
           </div>
         </div>
 
-        <nav
-          aria-label="Enlaces de pie de página"
-          className="flex flex-wrap items-center gap-5 text-sm"
-        >
+        <nav aria-label="Pie de página" className="flex flex-wrap items-center gap-5 text-sm">
           <Link
             href="/propiedades"
             className="font-medium text-[#44403c] underline-offset-4 transition hover:text-[#163832] hover:underline"

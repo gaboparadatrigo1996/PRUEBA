@@ -34,7 +34,7 @@ export function CabeceraPublica({ sesion, tipoCambioVigente }: PropiedadesCabece
             </span>
           </Link>
 
-          <nav aria-label="Navegación principal" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
             <Link
               href="/propiedades"
               className="rounded-lg px-3 py-2 text-sm font-semibold text-[#163832] transition hover:bg-[#ebe6dc]"

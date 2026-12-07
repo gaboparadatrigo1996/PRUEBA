@@ -28,7 +28,7 @@ export default async function PaginaNuevaPropiedad() {
   ]);
 
   return (
-    <main>
+    <main id="contenido-principal" tabIndex={-1} className="focus:outline-none">
       <FormularioPropiedad
         modo="crear"
         categorias={categorias}

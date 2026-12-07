@@ -55,7 +55,11 @@ export default async function PaginaPropiedadesPublicas({
   const hayFiltros = Boolean(filtros.busqueda || filtros.categoriaId);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <main
+      id="contenido-principal"
+      tabIndex={-1}
+      className="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:py-12"
+    >
       {/* Encabezado editorial compacto */}
       <section className="mb-8 rounded-3xl border border-[#d6d3cd] bg-[#163832] px-6 py-8 text-[#f8f6f1] shadow-sm sm:px-10 sm:py-10">
         <div className="max-w-3xl">
@@ -132,14 +136,11 @@ export default async function PaginaPropiedadesPublicas({
         />
       ) : (
         <>
-          <section
-            aria-label="Listado de propiedades aprobadas"
-            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {resultado.elementos.map((propiedad, indice) => (
-              <TarjetaPropiedad key={propiedad.id} propiedad={propiedad} prioritaria={indice < 3} />
+              <TarjetaPropiedad key={propiedad.id} propiedad={propiedad} prioritaria={indice < 2} />
             ))}
-          </section>
+          </div>
 
           <Paginacion
             paginacion={resultado.paginacion}

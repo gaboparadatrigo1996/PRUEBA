@@ -61,7 +61,7 @@ p {
   white-space: nowrap !important;
 }
 
-/* Patrón stretched-link accesible para tarjetas de propiedad (Modern Web Guidance) */
+/* Patrón de enlace expandido accesible para tarjetas de propiedad (Modern Web Guidance) */
 .tarjeta-interactiva {
   position: relative;
   container-type: inline-size;
@@ -89,7 +89,7 @@ p {
   color: #78716c;
 }
 
-/* Prevención de scroll de fondo en modales nativos <dialog> (Modern Web Guidance) */
+/* Prevención de desplazamiento de fondo en modales nativos <dialog> (Modern Web Guidance) */
 dialog:modal {
   overscroll-behavior: contain;
 }

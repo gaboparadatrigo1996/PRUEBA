@@ -101,7 +101,7 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
 
         {/* Barra secundaria de navegación del rol en una sola fila desplazable en móvil */}
         <nav
-          aria-label="Navegación del panel"
+          aria-label="Panel de gestión"
           className="-mb-px flex items-center gap-2 overflow-x-auto border-t border-[#ece7de] pt-2"
         >
           {enlacesRol.map(({ href, etiqueta, activo, Icono }) => (

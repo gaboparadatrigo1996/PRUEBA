@@ -78,7 +78,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
     const historial = await obtenerHistorialRevisiones(filtros);
 
     return (
-      <main className="space-y-6">
+      <main id="contenido-principal" tabIndex={-1} className="space-y-6 focus:outline-none">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#9a4a1c] uppercase">
@@ -239,6 +239,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                   <div className="mt-3 flex flex-wrap items-center gap-3 pt-1 text-xs">
                     <Link
                       href={`/panel/supervisor/${registro.propiedad.id}`}
+                      aria-label={`Ver ficha completa: ${registro.propiedad.titulo}`}
                       className="font-semibold text-[#163832] underline-offset-4 hover:underline"
                     >
                       Ver ficha completa
@@ -246,6 +247,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                     {registro.propiedad.estado === 'APROBADA' ? (
                       <Link
                         href={`/propiedades/${registro.propiedad.id}`}
+                        aria-label={`Ver en portal público: ${registro.propiedad.titulo}`}
                         className="inline-flex items-center gap-1 font-semibold text-[#9a4a1c] underline-offset-4 hover:underline"
                       >
                         <span>Ver en portal público</span>
@@ -275,7 +277,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
   const pendientes = await obtenerPropiedadesPendientesRevision(filtros.pagina, filtros.limite);
 
   return (
-    <main className="space-y-6">
+    <main id="contenido-principal" tabIndex={-1} className="space-y-6 focus:outline-none">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#9a4a1c] uppercase">
@@ -341,7 +343,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
         />
       ) : (
         <div className="space-y-4">
-          {pendientes.elementos.map((propiedad) => {
+          {pendientes.elementos.map((propiedad, indice) => {
             const fueReenviada = propiedad.revisiones.length > 0;
             return (
               <article
@@ -352,8 +354,9 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                   <div className="md:col-span-4 lg:col-span-3">
                     <ImagenPropiedad
                       src={propiedad.imagenPrincipal}
-                      alt={`Fotografía de ${propiedad.titulo}`}
+                      alt={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
                       sizes="(max-width: 768px) 100vw, 28vw"
+                      prioritaria={indice === 0}
                       className="h-full"
                     />
                   </div>
@@ -405,6 +408,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                     <div className="mt-5 flex items-center justify-end border-t border-[#ece7de] pt-4">
                       <Link
                         href={`/panel/supervisor/${propiedad.id}`}
+                        aria-label={`Revisar propiedad: ${propiedad.titulo}`}
                         className="inline-flex min-h-[2.625rem] items-center gap-2 rounded-xl bg-[#163832] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0f2924]"
                       >
                         <span>Revisar propiedad</span>

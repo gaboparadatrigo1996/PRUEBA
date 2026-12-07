@@ -56,7 +56,7 @@ export default async function PaginaPanelAgente({ searchParams }: PropiedadesPag
   ]);
 
   return (
-    <main>
+    <main id="contenido-principal" tabIndex={-1} className="focus:outline-none">
       <ListaPropiedadesAgente
         propiedades={resultado.elementos}
         estadoFiltro={filtros.estado}

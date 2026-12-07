@@ -286,7 +286,7 @@ export function ListaPropiedadesAgente({
         />
       ) : (
         <div className="space-y-4">
-          {propiedades.map((propiedad) => {
+          {propiedades.map((propiedad, indice) => {
             const esEditable = propiedad.estado === 'BORRADOR' || propiedad.estado === 'DEVUELTA';
             const observacionDevuelta =
               propiedad.estado === 'DEVUELTA'
@@ -303,8 +303,9 @@ export function ListaPropiedadesAgente({
                   <div className="md:col-span-4 lg:col-span-3">
                     <ImagenPropiedad
                       src={propiedad.imagenPrincipal}
-                      alt={`Fotografía de ${propiedad.titulo}`}
+                      alt={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
                       sizes="(max-width: 768px) 100vw, 28vw"
+                      prioritaria={indice === 0}
                       className="h-full"
                     />
                   </div>
@@ -367,6 +368,7 @@ export function ListaPropiedadesAgente({
                         <>
                           <Link
                             href={`/panel/agente/${propiedad.id}/editar`}
+                            aria-label={`${propiedad.estado === 'DEVUELTA' ? 'Corregir propiedad' : 'Editar'}: ${propiedad.titulo}`}
                             className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-[#78716c] bg-white px-4 py-2 text-xs font-semibold text-[#1c1917] transition hover:border-[#163832] hover:bg-[#f1ede4]"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -379,6 +381,7 @@ export function ListaPropiedadesAgente({
                             type="button"
                             disabled={estaEnviando || enviandoId !== null}
                             onClick={() => void manejarEnviarRevision(propiedad)}
+                            aria-label={`${propiedad.estado === 'DEVUELTA' ? 'Reenviar a revisión' : 'Enviar a revisión'}: ${propiedad.titulo}`}
                             className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl bg-[#163832] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0f2924] disabled:cursor-not-allowed disabled:opacity-65"
                           >
                             {estaEnviando ? (
@@ -402,6 +405,7 @@ export function ListaPropiedadesAgente({
                             type="button"
                             disabled={estaEnviando || eliminando}
                             onClick={() => setPropiedadAEliminar(propiedad)}
+                            aria-label={`Eliminar: ${propiedad.titulo}`}
                             className="ml-auto inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-[#b91c1c]/40 bg-white px-3.5 py-2 text-xs font-semibold text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:opacity-60"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -420,6 +424,7 @@ export function ListaPropiedadesAgente({
                       {propiedad.estado === 'APROBADA' ? (
                         <Link
                           href={`/propiedades/${propiedad.id}`}
+                          aria-label={`Ver publicada en el portal: ${propiedad.titulo}`}
                           className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-[#166534]/40 bg-[#f0fdf4] px-4 py-2 text-xs font-semibold text-[#166534] transition hover:bg-[#dcfce7]"
                         >
                           <span>Ver publicada en el portal</span>

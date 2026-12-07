@@ -27,7 +27,7 @@ export function TarjetaPropiedad({ propiedad, prioritaria = false }: Propiedades
       <div className="relative">
         <ImagenPropiedad
           src={propiedad.imagenPrincipal}
-          alt={`Fotografía principal de ${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
+          alt={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           prioritaria={prioritaria}
         />

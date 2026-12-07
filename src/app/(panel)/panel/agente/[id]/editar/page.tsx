@@ -54,7 +54,11 @@ export default async function PaginaEditarPropiedad({ params }: PropiedadesPagin
 
   if (!puedeEditarOEliminarPropiedad(propiedad.estado)) {
     return (
-      <main className="mx-auto max-w-xl py-12">
+      <main
+        id="contenido-principal"
+        tabIndex={-1}
+        className="mx-auto max-w-xl py-12 focus:outline-none"
+      >
         <section className="rounded-3xl border border-[#d6d3cd] bg-white p-8 text-center shadow-xs">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1ede4] text-[#163832]">
             <Lock className="h-6 w-6" aria-hidden="true" />
@@ -88,7 +92,7 @@ export default async function PaginaEditarPropiedad({ params }: PropiedadesPagin
   ]);
 
   return (
-    <main>
+    <main id="contenido-principal" tabIndex={-1} className="focus:outline-none">
       <FormularioPropiedad
         modo="editar"
         categorias={categorias}
