@@ -234,3 +234,18 @@ export async function eliminarPropiedadBd(id: string): Promise<void> {
     where: { id },
   });
 }
+
+export async function contarPropiedadesAgentePorEstadoBd(
+  agenteId: string
+): Promise<Array<{ estado: EstadoPropiedad; cantidad: number }>> {
+  const agrupado = await clientePrisma.propiedad.groupBy({
+    by: ['estado'],
+    where: { agenteId },
+    _count: { _all: true },
+  });
+
+  return agrupado.map((fila) => ({
+    estado: fila.estado,
+    cantidad: fila._count._all,
+  }));
+}

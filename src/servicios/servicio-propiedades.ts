@@ -8,6 +8,7 @@ import {
   actualizarPropiedadBd,
   buscarPropiedadPorIdBd,
   buscarPropiedadPublicaPorIdBd,
+  contarPropiedadesAgentePorEstadoBd,
   crearPropiedadBd,
   eliminarPropiedadBd,
   listarPropiedadesDeAgenteBd,
@@ -244,4 +245,28 @@ export async function enviarPropiedadARevision(
     EstadoPropiedad.EN_REVISION
   );
   return mapearPropiedadGestion(actualizada);
+}
+
+export async function obtenerConteoPropiedadesAgente(agenteId: string): Promise<{
+  total: number;
+  BORRADOR: number;
+  EN_REVISION: number;
+  DEVUELTA: number;
+  APROBADA: number;
+}> {
+  const filas = await contarPropiedadesAgentePorEstadoBd(agenteId);
+  const conteo = {
+    total: 0,
+    BORRADOR: 0,
+    EN_REVISION: 0,
+    DEVUELTA: 0,
+    APROBADA: 0,
+  };
+
+  for (const fila of filas) {
+    conteo[fila.estado] = fila.cantidad;
+    conteo.total += fila.cantidad;
+  }
+
+  return conteo;
 }
