@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-label="Diagrama Entidad-Relación del Portal Inmobiliario">
+  <defs>
+    <style>
+      .titulo-doc { font: 700 22px system-ui, -apple-system, sans-serif; fill: #1c1917; }
+      .subtitulo-doc { font: 400 13px system-ui, -apple-system, sans-serif; fill: #57534e; }
+      .tabla-titulo { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #ffffff; }
+      .campo-nombre { font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1c1917; }
+      .campo-tipo { font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #57534e; }
+      .badge-pk { font: 700 10px system-ui, sans-serif; fill: #92400e; }
+      .badge-fk { font: 700 10px system-ui, sans-serif; fill: #1e40af; }
+      .badge-uk { font: 700 10px system-ui, sans-serif; fill: #166534; }
+      .etiqueta-rel { font: 600 11px system-ui, -apple-system, sans-serif; fill: #44403c; }
+      .leyenda-titulo { font: 700 12.5px system-ui, -apple-system, sans-serif; fill: #1e3a34; }
+      .leyenda-texto { font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #44403c; }
+    </style>
+    <filter id="sombra" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1280" height="860" fill="#faf8f5" />
+
+  <!-- Encabezado -->
+  <text x="40" y="46" class="titulo-doc">Diagrama Entidad-Relación — Portal Inmobiliario Full Stack</text>
+  <text x="40" y="68" class="subtitulo-doc">PostgreSQL 16 + Prisma ORM · Tablas, columnas y enums en español (snake_case) · Tipos monetarios exactos DECIMAL</text>
+
+  <!-- Líneas de relación -->
+  <g stroke="#57534e" stroke-width="2" fill="none">
+    <!-- usuarios (1) -> propiedades (N) [agente_id] -->
+    <path d="M 350 245 L 445 245" />
+    <line x1="362" y1="238" x2="362" y2="252" />
+    <path d="M 432 238 L 445 245 L 432 252" />
+    <circle cx="426" cy="245" r="4" fill="#faf8f5" />
+
+    <!-- categorias (1) -> propiedades (N) [categoria_id] -->
+    <path d="M 350 530 L 398 530 L 398 335 L 445 335" />
+    <line x1="362" y1="523" x2="362" y2="537" />
+    <path d="M 432 328 L 445 335 L 432 342" />
+    <circle cx="426" cy="335" r="4" fill="#faf8f5" />
+
+    <!-- propiedades (1) -> revisiones (N) [propiedad_id] -->
+    <path d="M 825 265 L 915 265" />
+    <line x1="837" y1="258" x2="837" y2="272" />
+    <path d="M 902 258 L 915 265 L 902 272" />
+    <circle cx="896" cy="265" r="4" fill="#faf8f5" />
+
+    <!-- usuarios (1) -> revisiones (N) [supervisor_id] -->
+    <path d="M 195 100 L 195 82 L 1075 82 L 1075 110" stroke="#1e3a34" stroke-dasharray="6 4" />
+    <line x1="188" y1="92" x2="202" y2="92" stroke="#1e3a34" />
+    <path d="M 1068 97 L 1075 110 L 1082 97" stroke="#1e3a34" />
+  </g>
+
+  <!-- Etiquetas de relación -->
+  <rect x="357" y="218" width="80" height="19" rx="4" fill="#faf8f5" />
+  <text x="397" y="231" text-anchor="middle" class="etiqueta-rel">registra (1:N)</text>
+
+  <rect x="356" y="420" width="84" height="19" rx="4" fill="#faf8f5" />
+  <text x="398" y="433" text-anchor="middle" class="etiqueta-rel">clasifica (1:N)</text>
+
+  <rect x="830" y="238" width="80" height="19" rx="4" fill="#faf8f5" />
+  <text x="870" y="251" text-anchor="middle" class="etiqueta-rel">historial (1:N)</text>
+
+  <rect x="570" y="72" width="160" height="19" rx="4" fill="#faf8f5" />
+  <text x="650" y="85" text-anchor="middle" class="etiqueta-rel">dictamina supervisor (1:N)</text>
+
+  <!-- TABLA 1: usuarios -->
+  <g transform="translate(40, 105)" filter="url(#sombra)">
+    <rect width="310" height="270" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <path d="M 0 10 Q 0 0 10 0 L 300 0 Q 310 0 310 10 L 310 40 L 0 40 Z" fill="#1e3a34" />
+    <text x="16" y="25" class="tabla-titulo">usuarios</text>
+
+    <g transform="translate(14, 62)">
+      <rect x="0" y="-12" width="26" height="16" rx="3" fill="#fef3c7" />
+      <text x="13" y="0" text-anchor="middle" class="badge-pk">PK</text>
+      <text x="34" y="0" class="campo-nombre">id</text>
+      <text x="282" y="0" text-anchor="end" class="campo-tipo">uuid</text>
+
+      <text x="34" y="26" class="campo-nombre">nombre_completo</text>
+      <text x="282" y="26" text-anchor="end" class="campo-tipo">varchar(120)</text>
+
+      <rect x="0" y="40" width="26" height="16" rx="3" fill="#dcfce7" />
+      <text x="13" y="52" text-anchor="middle" class="badge-uk">UK</text>
+      <text x="34" y="52" class="campo-nombre">correo</text>
+      <text x="282" y="52" text-anchor="end" class="campo-tipo">varchar(180)</text>
+
+      <text x="34" y="78" class="campo-nombre">contrasena_hash</text>
+      <text x="282" y="78" text-anchor="end" class="campo-tipo">varchar(255)</text>
+
+      <text x="34" y="104" class="campo-nombre">rol</text>
+      <text x="282" y="104" text-anchor="end" class="campo-tipo">rol_usuario</text>
+
+      <text x="34" y="130" class="campo-nombre">activo</text>
+      <text x="282" y="130" text-anchor="end" class="campo-tipo">boolean</text>
+
+      <text x="34" y="156" class="campo-nombre">creado_en</text>
+      <text x="282" y="156" text-anchor="end" class="campo-tipo">timestamp</text>
+
+      <text x="34" y="182" class="campo-nombre">actualizado_en</text>
+      <text x="282" y="182" text-anchor="end" class="campo-tipo">timestamp</text>
+    </g>
+  </g>
+
+  <!-- TABLA 2: categorias -->
+  <g transform="translate(40, 445)" filter="url(#sombra)">
+    <rect width="310" height="190" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <path d="M 0 10 Q 0 0 10 0 L 300 0 Q 310 0 310 10 L 310 40 L 0 40 Z" fill="#1e3a34" />
+    <text x="16" y="25" class="tabla-titulo">categorias</text>
+
+    <g transform="translate(14, 62)">
+      <rect x="0" y="-12" width="26" height="16" rx="3" fill="#fef3c7" />
+      <text x="13" y="0" text-anchor="middle" class="badge-pk">PK</text>
+      <text x="34" y="0" class="campo-nombre">id</text>
+      <text x="282" y="0" text-anchor="end" class="campo-tipo">uuid</text>
+
+      <rect x="0" y="14" width="26" height="16" rx="3" fill="#dcfce7" />
+      <text x="13" y="26" text-anchor="middle" class="badge-uk">UK</text>
+      <text x="34" y="26" class="campo-nombre">nombre</text>
+      <text x="282" y="26" text-anchor="end" class="campo-tipo">varchar(80)</text>
+
+      <text x="34" y="52" class="campo-nombre">descripcion</text>
+      <text x="282" y="52" text-anchor="end" class="campo-tipo">varchar(255)?</text>
+
+      <text x="34" y="78" class="campo-nombre">creado_en</text>
+      <text x="282" y="78" text-anchor="end" class="campo-tipo">timestamp</text>
+
+      <text x="34" y="104" class="campo-nombre">actualizado_en</text>
+      <text x="282" y="104" text-anchor="end" class="campo-tipo">timestamp</text>
+    </g>
+  </g>
+
+  <!-- TABLA 3: propiedades -->
+  <g transform="translate(445, 110)" filter="url(#sombra)">
+    <rect width="380" height="475" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2" />
+    <path d="M 0 10 Q 0 0 10 0 L 370 0 Q 380 0 380 10 L 380 40 L 0 40 Z" fill="#b45309" />
+    <text x="16" y="25" class="tabla-titulo">propiedades</text>
+
+    <g transform="translate(14, 62)">
+      <rect x="0" y="-12" width="26" height="16" rx="3" fill="#fef3c7" />
+      <text x="13" y="0" text-anchor="middle" class="badge-pk">PK</text>
+      <text x="34" y="0" class="campo-nombre">id</text>
+      <text x="352" y="0" text-anchor="end" class="campo-tipo">uuid</text>
+
+      <text x="34" y="26" class="campo-nombre">titulo</text>
+      <text x="352" y="26" text-anchor="end" class="campo-tipo">varchar(180) IDX</text>
+
+      <text x="34" y="52" class="campo-nombre">imagen_principal</text>
+      <text x="352" y="52" text-anchor="end" class="campo-tipo">varchar(500)?</text>
+
+      <text x="34" y="78" class="campo-nombre">fecha_publicacion</text>
+      <text x="352" y="78" text-anchor="end" class="campo-tipo">timestamp?</text>
+
+      <text x="34" y="104" class="campo-nombre">ciudad</text>
+      <text x="352" y="104" text-anchor="end" class="campo-tipo">varchar(100)</text>
+
+      <text x="34" y="130" class="campo-nombre">zona</text>
+      <text x="352" y="130" text-anchor="end" class="campo-tipo">varchar(120)</text>
+
+      <rect x="0" y="144" width="26" height="16" rx="3" fill="#dbeafe" />
+      <text x="13" y="156" text-anchor="middle" class="badge-fk">FK</text>
+      <text x="34" y="156" class="campo-nombre">agente_id</text>
+      <text x="352" y="156" text-anchor="end" class="campo-tipo">uuid IDX</text>
+
+      <text x="34" y="182" class="campo-nombre">descripcion</text>
+      <text x="352" y="182" text-anchor="end" class="campo-tipo">text</text>
+
+      <rect x="0" y="196" width="26" height="16" rx="3" fill="#dbeafe" />
+      <text x="13" y="208" text-anchor="middle" class="badge-fk">FK</text>
+      <text x="34" y="208" class="campo-nombre">categoria_id</text>
+      <text x="352" y="208" text-anchor="end" class="campo-tipo">uuid IDX</text>
+
+      <text x="34" y="234" class="campo-nombre">precio_usd</text>
+      <text x="352" y="234" text-anchor="end" class="campo-tipo">decimal(14,2)</text>
+
+      <text x="34" y="260" class="campo-nombre">tipo_cambio_aplicado</text>
+      <text x="352" y="260" text-anchor="end" class="campo-tipo">decimal(10,4)</text>
+
+      <text x="34" y="286" class="campo-nombre">precio_bob</text>
+      <text x="352" y="286" text-anchor="end" class="campo-tipo">decimal(16,2)</text>
+
+      <text x="34" y="312" class="campo-nombre">fecha_tipo_cambio</text>
+      <text x="352" y="312" text-anchor="end" class="campo-tipo">timestamp</text>
+
+      <text x="34" y="338" class="campo-nombre">estado</text>
+      <text x="352" y="338" text-anchor="end" class="campo-tipo">estado_propiedad IDX</text>
+
+      <text x="34" y="364" class="campo-nombre">creado_en</text>
+      <text x="352" y="364" text-anchor="end" class="campo-tipo">timestamp</text>
+
+      <text x="34" y="390" class="campo-nombre">actualizado_en</text>
+      <text x="352" y="390" text-anchor="end" class="campo-tipo">timestamp</text>
+    </g>
+  </g>
+
+  <!-- TABLA 4: revisiones -->
+  <g transform="translate(915, 110)" filter="url(#sombra)">
+    <rect width="325" height="225" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <path d="M 0 10 Q 0 0 10 0 L 315 0 Q 325 0 325 10 L 325 40 L 0 40 Z" fill="#1e3a34" />
+    <text x="16" y="25" class="tabla-titulo">revisiones</text>
+
+    <g transform="translate(14, 62)">
+      <rect x="0" y="-12" width="26" height="16" rx="3" fill="#fef3c7" />
+      <text x="13" y="0" text-anchor="middle" class="badge-pk">PK</text>
+      <text x="34" y="0" class="campo-nombre">id</text>
+      <text x="297" y="0" text-anchor="end" class="campo-tipo">uuid</text>
+
+      <rect x="0" y="14" width="26" height="16" rx="3" fill="#dbeafe" />
+      <text x="13" y="26" text-anchor="middle" class="badge-fk">FK</text>
+      <text x="34" y="26" class="campo-nombre">propiedad_id</text>
+      <text x="297" y="26" text-anchor="end" class="campo-tipo">uuid IDX</text>
+
+      <rect x="0" y="40" width="26" height="16" rx="3" fill="#dbeafe" />
+      <text x="13" y="52" text-anchor="middle" class="badge-fk">FK</text>
+      <text x="34" y="52" class="campo-nombre">supervisor_id</text>
+      <text x="297" y="52" text-anchor="end" class="campo-tipo">uuid IDX</text>
+
+      <text x="34" y="78" class="campo-nombre">decision</text>
+      <text x="297" y="78" text-anchor="end" class="campo-tipo">decision_revision</text>
+
+      <text x="34" y="104" class="campo-nombre">observaciones</text>
+      <text x="297" y="104" text-anchor="end" class="campo-tipo">text?</text>
+
+      <text x="34" y="130" class="campo-nombre">creado_en</text>
+      <text x="297" y="130" text-anchor="end" class="campo-tipo">timestamp IDX</text>
+    </g>
+  </g>
+
+  <!-- TABLA 5: tipos_cambio_oficiales -->
+  <g transform="translate(915, 380)" filter="url(#sombra)">
+    <rect width="325" height="205" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <path d="M 0 10 Q 0 0 10 0 L 315 0 Q 325 0 325 10 L 325 40 L 0 40 Z" fill="#334155" />
+    <text x="16" y="25" class="tabla-titulo">tipos_cambio_oficiales</text>
+
+    <g transform="translate(14, 62)">
+      <rect x="0" y="-12" width="26" height="16" rx="3" fill="#fef3c7" />
+      <text x="13" y="0" text-anchor="middle" class="badge-pk">PK</text>
+      <text x="34" y="0" class="campo-nombre">id</text>
+      <text x="297" y="0" text-anchor="end" class="campo-tipo">uuid</text>
+
+      <text x="34" y="26" class="campo-nombre">valor_venta</text>
+      <text x="297" y="26" text-anchor="end" class="campo-tipo">decimal(10,4)</text>
+
+      <text x="34" y="52" class="campo-nombre">valor_compra</text>
+      <text x="297" y="52" text-anchor="end" class="campo-tipo">decimal(10,4)?</text>
+
+      <text x="34" y="78" class="campo-nombre">fecha_referencia</text>
+      <text x="297" y="78" text-anchor="end" class="campo-tipo">timestamp</text>
+
+      <text x="34" y="104" class="campo-nombre">fuente</text>
+      <text x="297" y="104" text-anchor="end" class="campo-tipo">varchar(120)</text>
+
+      <text x="34" y="130" class="campo-nombre">consultado_en</text>
+      <text x="297" y="130" text-anchor="end" class="campo-tipo">timestamp IDX</text>
+    </g>
+  </g>
+
+  <!-- Panel inferior de enums e integridad -->
+  <g transform="translate(40, 668)">
+    <rect width="1200" height="152" rx="10" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.5" />
+    <text x="22" y="30" class="leyenda-titulo">Tipos ENUM en PostgreSQL (snake_case)</text>
+    <text x="22" y="56" class="leyenda-texto">• rol_usuario        : AGENTE | SUPERVISOR</text>
+    <text x="22" y="80" class="leyenda-texto">• estado_propiedad   : BORRADOR | EN_REVISION | DEVUELTA | APROBADA</text>
+    <text x="22" y="104" class="leyenda-texto">• decision_revision  : APROBADA | DEVUELTA</text>
+    <text x="22" y="132" class="subtitulo-doc">Nota: El signo «?» indica columna nullable. IDX indica índice definido en prisma/schema.prisma.</text>
+
+    <line x1="620" y1="18" x2="620" y2="134" stroke="#e7e5e4" stroke-width="1" />
+
+    <text x="646" y="30" class="leyenda-titulo">Reglas de integridad y trazabilidad</text>
+    <text x="646" y="56" class="leyenda-texto">• propiedades.agente_id → usuarios.id (ON DELETE RESTRICT)</text>
+    <text x="646" y="80" class="leyenda-texto">• propiedades.categoria_id → categorias.id (ON DELETE RESTRICT)</text>
+    <text x="646" y="104" class="leyenda-texto">• revisiones.propiedad_id → propiedades.id (ON DELETE CASCADE)</text>
+    <text x="646" y="128" class="leyenda-texto">• revisiones.supervisor_id → usuarios.id (ON DELETE RESTRICT)</text>
+  </g>
+</svg>
