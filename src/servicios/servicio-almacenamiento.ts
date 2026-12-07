@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { del, put } from '@vercel/blob';
+
 import { obtenerEntorno } from '@/configuracion/entorno';
 import { ErrorNoEncontrado, ErrorValidacion } from '@/librerias/errores';
 import { esquemaNombreArchivoSeguro } from '@/validaciones/comunes';
@@ -82,11 +84,12 @@ function obtenerTipoMimeDesdeNombre(nombreSeguro: string): string {
 }
 
 /**
- * Valida tamaño y contenido binario real de la imagen y la guarda con nombre UUID seguro
- * en el directorio configurable (compatible con volúmenes persistentes de Railway).
+ * Valida tamaño y contenido binario real de la imagen y la guarda con nombre UUID seguro:
+ * - Si existe `BLOB_READ_WRITE_TOKEN` (producción en Vercel), persiste en Vercel Blob (CDN HTTPS).
+ * - Caso contrario (desarrollo local / Docker), persiste en `DIRECTORIO_SUBIDAS`.
  */
 export async function guardarImagenSubida(archivo: File): Promise<ResultadoSubidaImagen> {
-  const { TAMANO_MAXIMO_IMAGEN_MB } = obtenerEntorno();
+  const { TAMANO_MAXIMO_IMAGEN_MB, BLOB_READ_WRITE_TOKEN } = obtenerEntorno();
   const maximoBytes = TAMANO_MAXIMO_IMAGEN_MB * 1024 * 1024;
 
   if (archivo.size === 0) {
@@ -116,10 +119,27 @@ export async function guardarImagenSubida(archivo: File): Promise<ResultadoSubid
     );
   }
 
+  const nombreArchivo = `${randomUUID()}.${formato.extension}`;
+
+  if (BLOB_READ_WRITE_TOKEN) {
+    const objeto = await put(`imagenes/${nombreArchivo}`, Buffer.from(bytes), {
+      access: 'public',
+      contentType: formato.tipoMime,
+      addRandomSuffix: false,
+      token: BLOB_READ_WRITE_TOKEN,
+    });
+
+    return {
+      url: objeto.url,
+      nombreArchivo,
+      tipoMime: formato.tipoMime,
+      tamanoBytes: bytes.byteLength,
+    };
+  }
+
   const directorio = obtenerDirectorioSubidasAbsoluto();
   await mkdir(directorio, { recursive: true });
 
-  const nombreArchivo = `${randomUUID()}.${formato.extension}`;
   const rutaFinal = path.join(directorio, nombreArchivo);
 
   await writeFile(rutaFinal, bytes);
@@ -163,10 +183,24 @@ export async function leerImagenAlmacenada(
 }
 
 /**
- * Elimina un archivo local huérfano si la propiedad apuntaba a `/api/archivos/...`.
+ * Elimina un archivo local o en Vercel Blob huérfano cuando se elimina una propiedad.
  */
 export async function eliminarImagenLocalSiAplica(rutaImagen: string | null): Promise<void> {
-  if (!rutaImagen || !rutaImagen.startsWith(PREFIJO_URL_ARCHIVOS)) {
+  if (!rutaImagen) {
+    return;
+  }
+
+  const { BLOB_READ_WRITE_TOKEN } = obtenerEntorno();
+  if (BLOB_READ_WRITE_TOKEN && rutaImagen.includes('.blob.vercel-storage.com/')) {
+    try {
+      await del(rutaImagen, { token: BLOB_READ_WRITE_TOKEN });
+    } catch {
+      // Si el objeto ya no existe en Vercel Blob, no bloqueamos la operación principal.
+    }
+    return;
+  }
+
+  if (!rutaImagen.startsWith(PREFIJO_URL_ARCHIVOS)) {
     return;
   }
 

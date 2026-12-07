@@ -40,3 +40,5 @@ Thumbs.db
 
 # Documentos internos de trabajo que no deben subirse al repositorio público
 prompt-maestro-portal-inmobiliario.md
+.vercel
+.env*

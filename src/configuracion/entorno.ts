@@ -42,6 +42,11 @@ const esquemaEntorno = z.object({
     .trim()
     .min(1, 'DIRECTORIO_SUBIDAS no puede estar vacío.')
     .default('./almacenamiento/imagenes'),
+  BLOB_READ_WRITE_TOKEN: z
+    .string()
+    .trim()
+    .optional()
+    .transform((valor) => (valor && valor.length > 0 ? valor : undefined)),
   TAMANO_MAXIMO_IMAGEN_MB: z.coerce
     .number({ error: 'TAMANO_MAXIMO_IMAGEN_MB debe ser un número entero.' })
     .int('TAMANO_MAXIMO_IMAGEN_MB debe ser un entero.')
