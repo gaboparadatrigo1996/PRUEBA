@@ -11,9 +11,9 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-const TIPO_CAMBIO_SEMILLA = new Prisma.Decimal('6.9600');
-const TIPO_CAMBIO_COMPRA_SEMILLA = new Prisma.Decimal('6.8600');
-const FECHA_TIPO_CAMBIO_SEMILLA = new Date('2026-12-01T12:00:00.000Z');
+const TIPO_CAMBIO_SEMILLA = new Prisma.Decimal('12.0900');
+const TIPO_CAMBIO_COMPRA_SEMILLA = new Prisma.Decimal('12.0900');
+const FECHA_TIPO_CAMBIO_SEMILLA = new Date('2026-12-07T19:34:03.847Z');
 const RONDAS_BCRYPT = 12;
 
 function calcularPrecioBob(precioUsd: Prisma.Decimal, tipoCambio: Prisma.Decimal): Prisma.Decimal {
@@ -128,21 +128,21 @@ async function ejecutarSemilla(): Promise<void> {
     return id;
   };
 
-  // 3. Registro inicial del tipo de cambio oficial (respaldo histórico inicial)
+  // 3. Registro inicial del tipo de cambio oficial (respaldo histórico inicial verificado con BCB)
   await prisma.tipoCambioOficial.upsert({
     where: { id: '30000000-0000-4000-8000-000000000001' },
     update: {
       valorVenta: TIPO_CAMBIO_SEMILLA,
       valorCompra: TIPO_CAMBIO_COMPRA_SEMILLA,
       fechaReferencia: FECHA_TIPO_CAMBIO_SEMILLA,
-      fuente: 'BCB - apibcb.cucu.bo',
+      fuente: 'Banco Central de Bolivia (bcb.gob.bo)',
     },
     create: {
       id: '30000000-0000-4000-8000-000000000001',
       valorVenta: TIPO_CAMBIO_SEMILLA,
       valorCompra: TIPO_CAMBIO_COMPRA_SEMILLA,
       fechaReferencia: FECHA_TIPO_CAMBIO_SEMILLA,
-      fuente: 'BCB - apibcb.cucu.bo',
+      fuente: 'Banco Central de Bolivia (bcb.gob.bo)',
       consultadoEn: FECHA_TIPO_CAMBIO_SEMILLA,
     },
   });
