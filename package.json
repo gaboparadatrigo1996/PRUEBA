@@ -1,0 +1,47 @@
+{
+  "name": "portal-inmobiliario",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplicación web Full Stack para gestión, revisión y publicación de propiedades inmobiliarias en Bolivia.",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=20.9.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "tipos": "tsc --noEmit",
+    "formato": "prettier --write .",
+    "formato:verificar": "prettier --check .",
+    "bd:generar": "prisma generate",
+    "bd:migrar": "prisma migrate dev",
+    "bd:desplegar": "prisma migrate deploy",
+    "semilla": "tsx prisma/semilla.ts",
+    "pruebas": "vitest run"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.88.0",
+    "next": "15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "15.5.29",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}
