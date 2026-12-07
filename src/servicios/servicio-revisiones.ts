@@ -8,6 +8,7 @@ import {
   devolverPropiedadTransaccionalBd,
   listarHistorialRevisionesBd,
   listarPropiedadesPendientesRevisionBd,
+  obtenerResumenConteosSupervisorBd,
   type HistorialRevisionBd,
 } from '@/repositorios/repositorio-revisiones';
 import { mapearPropiedadGestion } from '@/servicios/servicio-propiedades';
@@ -130,4 +131,8 @@ export async function devolverPropiedadPorSupervisor(
   });
 
   return mapearPropiedadGestion(devuelta);
+}
+
+export async function obtenerResumenSupervisor() {
+  return obtenerResumenConteosSupervisorBd();
 }

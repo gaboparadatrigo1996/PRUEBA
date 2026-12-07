@@ -152,3 +152,32 @@ export async function devolverPropiedadTransaccionalBd(datos: {
     });
   });
 }
+
+export async function obtenerResumenConteosSupervisorBd(): Promise<{
+  pendientes: number;
+  aprobadasHistorial: number;
+  devueltasHistorial: number;
+}> {
+  const [pendientes, revisionesAgrupadas] = await Promise.all([
+    clientePrisma.propiedad.count({
+      where: { estado: EstadoPropiedad.EN_REVISION },
+    }),
+    clientePrisma.revision.groupBy({
+      by: ['decision'],
+      _count: { _all: true },
+    }),
+  ]);
+
+  let aprobadasHistorial = 0;
+  let devueltasHistorial = 0;
+
+  for (const fila of revisionesAgrupadas) {
+    if (fila.decision === DecisionRevision.APROBADA) {
+      aprobadasHistorial = fila._count._all;
+    } else if (fila.decision === DecisionRevision.DEVUELTA) {
+      devueltasHistorial = fila._count._all;
+    }
+  }
+
+  return { pendientes, aprobadasHistorial, devueltasHistorial };
+}
