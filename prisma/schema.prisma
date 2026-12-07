@@ -1,0 +1,122 @@
+// Esquema de base de datos PostgreSQL para el Portal Inmobiliario Full Stack.
+// Todas las tablas, columnas y tipos enum están en español y en snake_case.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RolUsuario {
+  AGENTE
+  SUPERVISOR
+
+  @@map("rol_usuario")
+}
+
+enum EstadoPropiedad {
+  BORRADOR
+  EN_REVISION
+  DEVUELTA
+  APROBADA
+
+  @@map("estado_propiedad")
+}
+
+enum DecisionRevision {
+  APROBADA
+  DEVUELTA
+
+  @@map("decision_revision")
+}
+
+model Usuario {
+  id             String     @id @default(uuid()) @db.Uuid
+  nombreCompleto String     @map("nombre_completo") @db.VarChar(120)
+  correo         String     @unique @db.VarChar(180)
+  contrasenaHash String     @map("contrasena_hash") @db.VarChar(255)
+  rol            RolUsuario
+  activo         Boolean    @default(true)
+  creadoEn       DateTime   @default(now()) @map("creado_en")
+  actualizadoEn  DateTime   @updatedAt @map("actualizado_en")
+
+  propiedades Propiedad[] @relation("PropiedadesAgente")
+  revisiones  Revision[]  @relation("RevisionesSupervisor")
+
+  @@index([rol], map: "idx_usuarios_rol")
+  @@map("usuarios")
+}
+
+model Categoria {
+  id            String   @id @default(uuid()) @db.Uuid
+  nombre        String   @unique @db.VarChar(80)
+  descripcion   String?  @db.VarChar(255)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  propiedades Propiedad[]
+
+  @@map("categorias")
+}
+
+model Propiedad {
+  id                 String          @id @default(uuid()) @db.Uuid
+  titulo             String          @db.VarChar(180)
+  imagenPrincipal    String?         @map("imagen_principal") @db.VarChar(500)
+  fechaPublicacion   DateTime?       @map("fecha_publicacion")
+  ciudad             String          @db.VarChar(100)
+  zona               String          @db.VarChar(120)
+  agenteId           String          @map("agente_id") @db.Uuid
+  descripcion        String          @db.Text
+  categoriaId        String          @map("categoria_id") @db.Uuid
+  precioUsd          Decimal         @map("precio_usd") @db.Decimal(14, 2)
+  tipoCambioAplicado Decimal         @map("tipo_cambio_aplicado") @db.Decimal(10, 4)
+  precioBob          Decimal         @map("precio_bob") @db.Decimal(16, 2)
+  fechaTipoCambio    DateTime        @map("fecha_tipo_cambio")
+  estado             EstadoPropiedad @default(BORRADOR)
+  creadoEn           DateTime        @default(now()) @map("creado_en")
+  actualizadoEn      DateTime        @updatedAt @map("actualizado_en")
+
+  agente     Usuario    @relation("PropiedadesAgente", fields: [agenteId], references: [id], onDelete: Restrict)
+  categoria  Categoria  @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  revisiones Revision[]
+
+  @@index([estado], map: "idx_propiedades_estado")
+  @@index([agenteId], map: "idx_propiedades_agente_id")
+  @@index([categoriaId], map: "idx_propiedades_categoria_id")
+  @@index([titulo], map: "idx_propiedades_titulo")
+  @@index([estado, fechaPublicacion], map: "idx_propiedades_estado_fecha_publicacion")
+  @@map("propiedades")
+}
+
+model Revision {
+  id            String           @id @default(uuid()) @db.Uuid
+  propiedadId   String           @map("propiedad_id") @db.Uuid
+  supervisorId  String           @map("supervisor_id") @db.Uuid
+  decision      DecisionRevision
+  observaciones String?          @db.Text
+  creadoEn      DateTime         @default(now()) @map("creado_en")
+
+  propiedad  Propiedad @relation(fields: [propiedadId], references: [id], onDelete: Cascade)
+  supervisor Usuario   @relation("RevisionesSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict)
+
+  @@index([propiedadId], map: "idx_revisiones_propiedad_id")
+  @@index([supervisorId], map: "idx_revisiones_supervisor_id")
+  @@index([creadoEn], map: "idx_revisiones_creado_en")
+  @@map("revisiones")
+}
+
+model TipoCambioOficial {
+  id              String   @id @default(uuid()) @db.Uuid
+  valorVenta      Decimal  @map("valor_venta") @db.Decimal(10, 4)
+  valorCompra     Decimal? @map("valor_compra") @db.Decimal(10, 4)
+  fechaReferencia DateTime @map("fecha_referencia")
+  fuente          String   @default("BCB - apibcb.cucu.bo") @db.VarChar(120)
+  consultadoEn    DateTime @default(now()) @map("consultado_en")
+
+  @@index([consultadoEn], map: "idx_tipos_cambio_consultado_en")
+  @@map("tipos_cambio_oficiales")
+}
