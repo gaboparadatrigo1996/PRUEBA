@@ -6,18 +6,18 @@ Este documento registra las decisiones técnicas iniciales tomadas en la **Fase 
 
 ## 1. Resumen de decisiones técnicas
 
-| Área | Decisión recomendada | Alternativas evaluadas | Estado |
-|---|---|---|---|
-| Gestor de paquetes | **pnpm** | npm | Aprobada |
-| Backend | **Route Handlers de Next.js (App Router)** | Supabase | Propuesta |
-| ORM | **Prisma ORM** | Drizzle, TypeORM | Propuesta |
-| Base de datos | **PostgreSQL 16** (Docker Compose local / Railway gestionado en producción) | PostgreSQL instalado localmente | Aprobada |
-| Autenticación | **JWT firmado (`jose`) en cookie `HttpOnly` + hash `bcryptjs`** | Sesiones en BD, `argon2` | Propuesta |
-| Validación | **Zod** compartido entre frontend y backend | Validación manual / Yup | Propuesta |
-| Estilos e interfaz | **Tailwind CSS + componentes propios estilo shadcn/ui (Radix) + `modern-web-guidance`** | MUI, Chakra UI | Propuesta |
-| Almacenamiento de imágenes | **Soporte dual: URL externa validada + archivo en volumen persistente servido por `/api/archivos/[nombre]`** | S3 / Cloudinary / Base64 en BD | Propuesta |
-| Despliegue | **Railway** (Next.js + PostgreSQL gestionado + volumen persistente) | Vercel + Neon, GCP | Aprobada |
-| Resiliencia tipo de cambio | **Reintento breve + respaldo con último valor oficial en BD (conservando fecha real); error 503 si no hay histórico** | Rechazo estricto 503 | Aprobada |
+| Área                           | Decisión recomendada                                                                                                                        | Alternativas evaluadas               | Estado   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | -------- |
+| Gestor de paquetes             | **pnpm**                                                                                                                                    | npm                                  | Aprobada |
+| Backend                        | **Route Handlers de Next.js (App Router)**                                                                                                  | Supabase                             | Aprobada |
+| ORM                            | **Prisma ORM**                                                                                                                              | Drizzle, TypeORM                     | Aprobada |
+| Base de datos                  | **PostgreSQL 16** (Docker Compose local / Railway gestionado en producción)                                                                 | PostgreSQL instalado localmente      | Aprobada |
+| Autenticación                  | **JWT firmado (`jose`) en cookie `HttpOnly` + hash `bcryptjs`**                                                                             | Sesiones en BD, `argon2`             | Aprobada |
+| Validación                     | **Zod** compartido entre frontend y backend                                                                                                 | Validación manual / Yup              | Aprobada |
+| Estilos e interfaz             | **Tailwind CSS + componentes propios estilo shadcn/ui (Radix) + `modern-web-guidance`**                                                     | MUI, Chakra UI                       | Aprobada |
+| Almacenamiento de imágenes     | **Soporte dual: URL externa validada + archivo en volumen persistente servido por `/api/archivos/[nombre]`**                                | S3 / Cloudinary / Base64 en BD       | Aprobada |
+| Despliegue                     | **Railway** (Next.js + PostgreSQL gestionado + volumen persistente)                                                                         | Vercel + Neon, GCP                   | Aprobada |
+| Resiliencia tipo de cambio     | **Reintento breve + respaldo con último valor oficial en BD (conservando fecha real); error 503 si no hay histórico**                       | Rechazo estricto 503                 | Aprobada |
 | Recálculo al editar precio USD | **Consultar nuevamente tipo de cambio oficial vigente en servidor y actualizar `tipo_cambio_aplicado`, `precio_bob` y `fecha_tipo_cambio`** | Conservar tipo de cambio de creación | Aprobada |
 
 ---
@@ -25,6 +25,7 @@ Este documento registra las decisiones técnicas iniciales tomadas en la **Fase 
 ## 2. Justificación detallada por decisión
 
 ### 2.1 Backend: Route Handlers de Next.js vs Supabase
+
 - **Opción recomendada:** **Route Handlers de Next.js (App Router)** organizados en 3 capas (`app/api` → `servicios/` → `repositorios/`).
 - **Por qué:**
   - Mantiene una arquitectura cohesiva en un solo proyecto TypeScript con acceso directo a PostgreSQL mediante ORM (requisito obligatorio).
@@ -33,6 +34,7 @@ Este documento registra las decisiones técnicas iniciales tomadas en la **Fase 
 - **Por qué se descarta Supabase:** introduciría un BaaS redundante cuando el proyecto requiere ORM directo, dos roles internos sin registro público y despliegue integrado en Railway.
 
 ### 2.2 ORM: Prisma vs Drizzle vs TypeORM
+
 - **Opción recomendada:** **Prisma ORM**.
 - **Por qué:**
   - Esquema declarativo (`prisma/schema.prisma`) claro, auditable y con mapeo directo a `snake_case` en español mediante `@map` y `@@map`.
@@ -42,6 +44,7 @@ Este documento registra las decisiones técnicas iniciales tomadas en la **Fase 
 - **Por qué se descartan las alternativas:** Drizzle exige más código repetitivo para relaciones anidadas y mapeos; TypeORM depende de decoradores experimentales y ofrece peor experiencia con Next.js App Router.
 
 ### 2.3 Autenticación y contraseñas: JWT en cookie `HttpOnly` (`jose`) + `bcryptjs`
+
 - **Opción recomendada:** **JWT firmado con HS256 (`jose`) en cookie `HttpOnly`** (`SameSite=Lax`, `Secure` en producción, expiración acotada de 8 horas) + hash de contraseñas con **`bcryptjs`** (costo 12).
 - **Por qué:**
   - `jose` utiliza Web Crypto API estándar y funciona tanto en `middleware.ts` como en Route Handlers de Node.js sin binarios nativos.
@@ -50,25 +53,29 @@ Este documento registra las decisiones técnicas iniciales tomadas en la **Fase 
   - **Defensa en profundidad:** además del `middleware.ts` para redirecciones de `/panel/**`, cada Route Handler protegido valida la sesión y verifica el estado activo y rol del usuario en servidor mediante `exigirSesion()` y `exigirRol(rol)`.
 
 ### 2.4 Validación: Zod compartido
+
 - **Opción recomendada:** **Zod** en `src/validaciones/`.
 - **Por qué:** única fuente de verdad para formularios del cliente, validación de entradas HTTP (`body`, `params`, `query`), validación de variables de entorno al arranque (`src/configuracion/entorno.ts`) y validación de la respuesta JSON de la API externa del BCB.
 
 ### 2.5 Estilos e interfaz: Tailwind CSS + componentes estilo shadcn/ui + `modern-web-guidance`
+
 - **Opción recomendada:** **Tailwind CSS** combinado con primitivos accesibles (Radix UI) implementados como componentes propios en español dentro de `src/componentes/ui/`, guiados por la skill **`modern-web-guidance`**.
 - **Por qué:**
   - Permite construir un sistema de diseño editorial propio y consistente (paleta, tipografía, espaciados, radios, foco visible, estados de carga/vacío/error) sin el aspecto genérico de una plantilla.
   - Mantiene el 100% del código UI bajo control del proyecto y en español, facilitando accesibilidad WCAG AA y rendimiento.
 
 ### 2.6 Almacenamiento de imágenes (URL + archivo) compatible con Railway
+
 - **Opción recomendada:** **Soporte dual**:
   1. **URL externa** (`https://`) validada por esquema y protocolo seguro.
   2. **Subida de archivo** gestionada por `src/servicios/servicio-almacenamiento.ts` hacia un directorio configurable (`DIRECTORIO_SUBIDAS`), respaldado en producción por un **Volumen persistente de Railway**, y servido mediante un Route Handler seguro (`GET /api/archivos/[nombre]`).
 - **Por qué:**
   - Compatible directamente con Railway sin requerir cuentas ni credenciales de un proveedor externo adicional (S3/Cloudinary), preservando los archivos entre redespliegues.
-  - Validación estricta en servidor: firma binaria (*magic bytes*) para confirmar MIME real (`image/jpeg`, `image/png`, `image/webp`), límite máximo de tamaño (5 MB), nombre aleatorio con UUID (previene sobrescritura y *Path Traversal*) y cabecera `X-Content-Type-Options: nosniff`.
+  - Validación estricta en servidor: firma binaria (_magic bytes_) para confirmar MIME real (`image/jpeg`, `image/png`, `image/webp`), límite máximo de tamaño (5 MB), nombre aleatorio con UUID (previene sobrescritura y _Path Traversal_) y cabecera `X-Content-Type-Options: nosniff`.
   - Al encapsular el almacenamiento en un servicio dedicado, migrar a almacenamiento de objetos (S3/R2) en el futuro requiere cambiar únicamente ese adaptador.
 
 ### 2.7 Plataforma de despliegue y PostgreSQL
+
 - **Opción aprobada:** **Railway** en producción (servicio Next.js + PostgreSQL gestionado + volumen persistente) y **Docker Compose** (PostgreSQL 16 Alpine) en desarrollo local.
 - **Por qué:** simplifica la operación, provee HTTPS gestionado para cookies `Secure`, permite ejecutar `pnpm prisma migrate deploy` en el ciclo de despliegue y mantiene una paridad total con el entorno local reproducible descrito en `INSTALL.md`.
 
