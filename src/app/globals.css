@@ -25,6 +25,10 @@
   --font-serif: var(--fuente-editorial), Georgia, 'Times New Roman', serif;
 }
 
+html {
+  scroll-padding-top: 10.5rem;
+}
+
 body {
   background-color: var(--fondo);
   color: var(--texto);
@@ -89,9 +93,11 @@ p {
   color: #78716c;
 }
 
-/* Prevención de desplazamiento de fondo en modales nativos <dialog> (Modern Web Guidance) */
+/* Prevención de desplazamiento de fondo y entrada suave en modales nativos <dialog> (Modern Web Guidance) */
 dialog:modal {
   overscroll-behavior: contain;
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 dialog::backdrop {
@@ -99,16 +105,78 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
+  opacity: 1;
+}
+
+/* Prevención de oscilación de scroll al compactar el buscador pegajoso (Modern Web Guidance) */
+.seccion-catalogo-anclaje {
+  overflow-anchor: none;
+}
+
+.contenedor-buscador-pegajoso {
+  container-type: scroll-state;
+  container-name: buscador-pegajoso;
+}
+
+/* Transición fluida para la cápsula deslizante y modales solo cuando no hay reducción de movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  .capsula-deslizante-activa {
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+  }
+
+  .transicion-entrada {
+    animation: aparecer-suave 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  dialog {
+    transition:
+      opacity 200ms ease-out,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  dialog::backdrop {
+    transition:
+      opacity 200ms ease-out,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  @starting-style {
+    dialog:modal {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+
+    dialog::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes aparecer-suave {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tarjeta-interactiva {
+    transition-property: border-color, box-shadow;
   }
 }
 
@@ -116,6 +184,10 @@ dialog::backdrop {
   :focus-visible,
   .tarjeta-interactiva:has(a.tarjeta-enlace:focus-visible) {
     outline: 2px solid Highlight;
+  }
+
+  .capsula-deslizante {
+    border: 2px solid Highlight;
   }
 
   .esqueleto-pulso {

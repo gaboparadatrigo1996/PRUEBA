@@ -21,6 +21,7 @@ import { DialogoConfirmacion } from '@/componentes/ui/dialogo-confirmacion';
 import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
 import { InsigniaCategoria, InsigniaEstado } from '@/componentes/ui/insignia-estado';
 import { NotificacionEstado } from '@/componentes/ui/notificacion-estado';
+import { PestanasCapsula } from '@/componentes/ui/pestanas-capsula';
 import { combinarClases } from '@/librerias/clases';
 import {
   formatearFechaPublicacion,
@@ -215,41 +216,17 @@ export function ListaPropiedadesAgente({
         />
       ) : null}
 
-      {/* Filtros por estado en URL */}
-      <nav
-        aria-label="Filtrar propiedades por estado"
-        className="flex items-center gap-2 overflow-x-auto pb-1"
-      >
-        {FILTROS_ESTADO.map((item) => {
-          const activo = estadoFiltro === item.clave;
-          const href = item.clave ? `/panel/agente?estado=${item.clave}` : '/panel/agente';
-          const cantidad = item.clave ? conteo[item.clave] : conteo.total;
-
-          return (
-            <Link
-              key={item.etiqueta}
-              href={href}
-              aria-current={activo ? 'page' : undefined}
-              className={combinarClases(
-                'inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition',
-                activo
-                  ? 'border-[#163832] bg-[#163832] text-white'
-                  : 'border-[#d6d3cd] bg-white text-[#44403c] hover:border-[#163832]'
-              )}
-            >
-              <span>{item.etiqueta}</span>
-              <span
-                className={combinarClases(
-                  'rounded-full px-2 py-0.5 text-[11px] tabular-nums',
-                  activo ? 'bg-white/20 text-white' : 'bg-[#f1ede4] text-[#44403c]'
-                )}
-              >
-                {cantidad}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Filtros por estado en URL con cápsula deslizante */}
+      <PestanasCapsula
+        etiquetaAccesible="Filtrar propiedades por estado"
+        elementos={FILTROS_ESTADO.map((item) => ({
+          clave: item.clave ?? 'TODAS',
+          href: item.clave ? `/panel/agente?estado=${item.clave}` : '/panel/agente',
+          etiqueta: item.etiqueta,
+          activo: estadoFiltro === item.clave,
+          insignia: item.clave ? conteo[item.clave] : conteo.total,
+        }))}
+      />
 
       {/* Listado de propiedades propias */}
       {propiedades.length === 0 ? (

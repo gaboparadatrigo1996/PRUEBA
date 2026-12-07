@@ -26,10 +26,23 @@ export default async function PaginaIngresar({ searchParams }: PropiedadesPagina
 
   return (
     <main className="min-h-screen bg-[#f8f6f1] lg:grid lg:grid-cols-12">
-      {/* Columna principal del formulario: primera en móvil para que el teclado no obstruya el botón */}
-      <section className="flex flex-col justify-center px-5 py-10 sm:px-8 lg:order-2 lg:col-span-6 lg:px-14 xl:px-20">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-8 flex items-center justify-between">
+      {/* Columna principal del formulario */}
+      <section className="flex min-h-screen flex-col justify-center px-5 py-10 sm:px-8 lg:order-2 lg:col-span-6 lg:min-h-0 lg:px-14 xl:px-20">
+        <div className="transicion-entrada mx-auto w-full max-w-md">
+          {/* Marca compacta visible solo en móvil/tableta al ocultarse el panel editorial lateral */}
+          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#163832] text-white shadow-xs">
+              <Building2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-serif text-lg leading-tight font-semibold text-[#1c1917]">
+                InmoAndes
+              </p>
+              <p className="text-xs text-[#57534e]">Portal Inmobiliario · Bolivia</p>
+            </div>
+          </div>
+
+          <div className="mb-6 flex items-center justify-between lg:mb-8">
             <Link
               href="/"
               className="inline-flex items-center gap-2 text-sm font-medium text-[#57534e] transition hover:text-[#163832]"
@@ -69,8 +82,8 @@ export default async function PaginaIngresar({ searchParams }: PropiedadesPagina
         </div>
       </section>
 
-      {/* Panel editorial institucional (secundario en móvil, protagonista a la izquierda en escritorio) */}
-      <aside className="flex flex-col justify-between bg-[#163832] px-6 py-12 text-[#f8f6f1] sm:px-10 lg:order-1 lg:col-span-6 lg:px-14 lg:py-16">
+      {/* Panel editorial institucional: visible solo en escritorio (oculto en versión móvil) */}
+      <aside className="hidden bg-[#163832] px-6 py-12 text-[#f8f6f1] sm:px-10 lg:order-1 lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-16">
         <div>
           <div className="inline-flex items-center gap-3">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#9a4a1c] text-white">

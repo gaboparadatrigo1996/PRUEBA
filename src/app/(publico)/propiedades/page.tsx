@@ -58,27 +58,56 @@ export default async function PaginaPropiedadesPublicas({
     <main
       id="contenido-principal"
       tabIndex={-1}
-      className="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:py-12"
+      className="seccion-catalogo-anclaje mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:py-12"
     >
-      {/* Encabezado editorial compacto */}
-      <section className="mb-8 rounded-3xl border border-[#d6d3cd] bg-[#163832] px-6 py-8 text-[#f8f6f1] shadow-sm sm:px-10 sm:py-10">
-        <div className="max-w-3xl">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#f3b58c] uppercase">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Catálogo oficial verificado</span>
-          </p>
-          <h1 className="mt-4 font-serif text-3xl leading-tight font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
-            Propiedades inmobiliarias seleccionadas en toda Bolivia
-          </h1>
-          <p className="mt-3 max-w-[58ch] text-base text-[#d6e4df]">
-            Consulta propiedades aprobadas en La Paz, Santa Cruz, Cochabamba, El Alto, Sucre y
-            Tarija con precios transparentes en dólares estadounidenses y su equivalente oficial en
-            bolivianos.
-          </p>
+      {/* Cabecera editorial integrada al lienzo (sin tarjeta verde encapsulada) */}
+      <section className="transicion-entrada mb-7 border-b border-[#dfd9ce] pb-7 sm:mb-9 sm:pb-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#9a4a1c] uppercase">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#163832]" aria-hidden="true" />
+              <span>Catálogo oficial verificado · Bolivia</span>
+            </p>
+            <h1 className="mt-3 font-serif text-3xl leading-[1.12] font-semibold tracking-tight text-[#1c1917] sm:text-4xl lg:text-[2.95rem]">
+              Propiedades seleccionadas <span className="text-[#163832]">en toda Bolivia</span>
+            </h1>
+            <p className="mt-3.5 max-w-[60ch] text-base leading-relaxed text-[#57534e]">
+              Explora casas, departamentos, oficinas, terrenos y quintas aprobados por supervisión
+              en La Paz, Santa Cruz, Cochabamba, El Alto, Sucre y Tarija, con precios transparentes
+              en dólares y su equivalente oficial en bolivianos.
+            </p>
+          </div>
+
+          <dl className="grid shrink-0 grid-cols-3 gap-4 border-t border-[#e7e2d9] pt-4 text-left sm:gap-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+            <div>
+              <dt className="text-[11px] font-semibold tracking-wider text-[#57534e] uppercase">
+                Publicadas
+              </dt>
+              <dd className="mt-1 font-serif text-2xl font-semibold text-[#163832] tabular-nums">
+                {resultado.paginacion.total}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-semibold tracking-wider text-[#57534e] uppercase">
+                Categorías
+              </dt>
+              <dd className="mt-1 font-serif text-2xl font-semibold text-[#1c1917] tabular-nums">
+                {categorias.length}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-semibold tracking-wider text-[#57534e] uppercase">
+                Verificación
+              </dt>
+              <dd className="mt-1 font-serif text-2xl font-semibold text-[#9a4a1c] tabular-nums">
+                100%
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      {/* Búsqueda y filtros compartibles por URL */}
+      {/* Buscador y filtros completos pegajosos con transición flotante semitransparente */}
       <FiltrosCatalogoPublico
         categorias={categorias}
         busquedaInicial={filtros.busqueda ?? ''}

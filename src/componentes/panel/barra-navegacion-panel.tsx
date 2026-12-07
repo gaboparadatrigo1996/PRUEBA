@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { BotonCerrarSesion } from '@/componentes/autenticacion/boton-cerrar-sesion';
-import { combinarClases } from '@/librerias/clases';
+import { PestanasCapsula, type ElementoPestanaCapsula } from '@/componentes/ui/pestanas-capsula';
 import type { UsuarioSesion } from '@/librerias/sesion';
 
 interface PropiedadesBarraNavegacionPanel {
@@ -27,35 +27,42 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
   const esAgente = sesion.rol === 'AGENTE';
   const rutaInicioRol = esAgente ? '/panel/agente' : '/panel/supervisor';
 
-  const enlacesRol = esAgente
+  const enlacesRol: ElementoPestanaCapsula[] = esAgente
     ? [
         {
+          clave: 'agente-lista',
           href: '/panel/agente',
           etiqueta: 'Mis propiedades',
-          activo: rutaActual === '/panel/agente',
-          Icono: LayoutList,
+          activo:
+            rutaActual === '/panel/agente' ||
+            (rutaActual.startsWith('/panel/agente/') && rutaActual !== '/panel/agente/nueva'),
+          icono: <LayoutList className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
         {
+          clave: 'agente-nueva',
           href: '/panel/agente/nueva',
           etiqueta: 'Nueva propiedad',
           activo: rutaActual === '/panel/agente/nueva',
-          Icono: PlusCircle,
+          icono: <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
       ]
     : [
         {
+          clave: 'supervisor-pendientes',
           href: '/panel/supervisor',
           etiqueta: 'Pendientes de revisión',
           activo:
             (rutaActual === '/panel/supervisor' && vistaSupervisor !== 'historial') ||
-            rutaActual.startsWith('/panel/supervisor/'),
-          Icono: ClipboardCheck,
+            (rutaActual.startsWith('/panel/supervisor/') &&
+              !rutaActual.startsWith('/panel/supervisor/categorias')),
+          icono: <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
         {
+          clave: 'supervisor-historial',
           href: '/panel/supervisor?vista=historial',
           etiqueta: 'Historial revisado',
           activo: rutaActual === '/panel/supervisor' && vistaSupervisor === 'historial',
-          Icono: History,
+          icono: <History className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
       ];
 
@@ -99,36 +106,18 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
           </div>
         </div>
 
-        {/* Barra secundaria de navegación del rol en una sola fila desplazable en móvil */}
-        <nav
-          aria-label="Panel de gestión"
-          className="-mb-px flex items-center gap-2 overflow-x-auto border-t border-[#ece7de] pt-2"
-        >
-          {enlacesRol.map(({ href, etiqueta, activo, Icono }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={activo ? 'page' : undefined}
-              className={combinarClases(
-                'relative inline-flex shrink-0 items-center gap-2 px-3 py-2.5 text-sm font-semibold transition',
-                activo
-                  ? 'border-b-2 border-[#163832] text-[#163832]'
-                  : 'border-b-2 border-transparent text-[#57534e] hover:text-[#1c1917]'
-              )}
-            >
-              <Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{etiqueta}</span>
-            </Link>
-          ))}
+        {/* Barra secundaria de navegación con cápsula deslizante suave */}
+        <div className="flex items-center justify-between gap-3 border-t border-[#ece7de] py-2.5">
+          <PestanasCapsula elementos={enlacesRol} etiquetaAccesible="Panel de gestión" />
 
           <Link
             href="/propiedades"
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-[#57534e] transition hover:text-[#163832] md:hidden"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d6d3cd] bg-[#f8f6f1] px-3 py-2 text-xs font-semibold text-[#57534e] transition hover:border-[#163832] hover:text-[#163832] md:hidden"
           >
-            <span>Portal público</span>
+            <span>Portal</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-        </nav>
+        </div>
       </div>
     </header>
   );

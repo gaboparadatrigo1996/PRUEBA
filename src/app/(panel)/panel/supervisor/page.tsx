@@ -17,6 +17,7 @@ import { EstadoVacio } from '@/componentes/compartidos/estado-vacio';
 import { Paginacion } from '@/componentes/compartidos/paginacion';
 import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
 import { InsigniaCategoria, InsigniaEstado } from '@/componentes/ui/insignia-estado';
+import { PestanasCapsula } from '@/componentes/ui/pestanas-capsula';
 import { combinarClases } from '@/librerias/clases';
 import {
   formatearFechaPublicacion,
@@ -126,37 +127,32 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
           </div>
         </section>
 
-        {/* Filtros por decisión */}
-        <nav
-          aria-label="Filtrar historial por decisión"
-          className="flex items-center gap-2 overflow-x-auto pb-1"
-        >
-          {[
-            { clave: undefined, etiqueta: 'Todas las decisiones' },
-            { clave: 'APROBADA' as const, etiqueta: 'Aprobadas' },
-            { clave: 'DEVUELTA' as const, etiqueta: 'Devueltas' },
-          ].map((opcion) => {
-            const activa = filtros.decision === opcion.clave;
-            const href = opcion.clave
-              ? `/panel/supervisor?vista=historial&decision=${opcion.clave}`
-              : '/panel/supervisor?vista=historial';
-            return (
-              <Link
-                key={opcion.etiqueta}
-                href={href}
-                aria-current={activa ? 'page' : undefined}
-                className={combinarClases(
-                  'inline-flex shrink-0 items-center rounded-full border px-4 py-2 text-xs font-semibold transition',
-                  activa
-                    ? 'border-[#163832] bg-[#163832] text-white'
-                    : 'border-[#d6d3cd] bg-white text-[#44403c] hover:border-[#163832]'
-                )}
-              >
-                {opcion.etiqueta}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Filtros por decisión con cápsula deslizante */}
+        <PestanasCapsula
+          etiquetaAccesible="Filtrar historial por decisión"
+          elementos={[
+            {
+              clave: 'TODAS',
+              href: '/panel/supervisor?vista=historial',
+              etiqueta: 'Todas las decisiones',
+              activo: filtros.decision === undefined,
+            },
+            {
+              clave: 'APROBADA',
+              href: '/panel/supervisor?vista=historial&decision=APROBADA',
+              etiqueta: 'Aprobadas',
+              activo: filtros.decision === 'APROBADA',
+              insignia: resumen.aprobadasHistorial,
+            },
+            {
+              clave: 'DEVUELTA',
+              href: '/panel/supervisor?vista=historial&decision=DEVUELTA',
+              etiqueta: 'Devueltas',
+              activo: filtros.decision === 'DEVUELTA',
+              insignia: resumen.devueltasHistorial,
+            },
+          ]}
+        />
 
         {historial.elementos.length === 0 ? (
           <EstadoVacio
