@@ -1,21 +1,68 @@
 @import 'tailwindcss';
 
 :root {
-  --fondo: #faf8f5;
-  --texto: #1c1917;
-  --primario: #1e3a34;
-  --acento: #b45309;
+  color-scheme: light;
+  --fondo: #f8f6f1;
+  --fondo-sutil: #f1ede4;
   --superficie: #ffffff;
-  --borde: #e7e5e4;
+  --texto: #1c1917;
+  --texto-secundario: #57534e;
+  --primario: #163832;
+  --primario-oscuro: #0f2924;
+  --acento: #9a4a1c;
+  --acento-suave: #fef3eb;
+  --borde: #d6d3cd;
+  --borde-control: #78716c;
+  --peligro: #b91c1c;
+  --peligro-suave: #fef2f2;
+  --exito: #166534;
+  --exito-suave: #f0fdf4;
+}
+
+@theme inline {
+  --font-sans:
+    var(--fuente-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: var(--fuente-editorial), Georgia, 'Times New Roman', serif;
 }
 
 body {
   background-color: var(--fondo);
   color: var(--texto);
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+}
+
+.oculto-visualmente:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
