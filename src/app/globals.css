@@ -61,8 +61,53 @@ p {
   white-space: nowrap !important;
 }
 
+/* Patrón stretched-link accesible para tarjetas de propiedad (Modern Web Guidance) */
+.tarjeta-interactiva {
+  position: relative;
+  container-type: inline-size;
+}
+
+.tarjeta-interactiva a.tarjeta-enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tarjeta-interactiva a.tarjeta-enlace:focus-visible {
+  outline: none;
+}
+
+.tarjeta-interactiva:has(a.tarjeta-enlace:focus-visible) {
+  outline: 2px solid var(--primario);
+  outline-offset: 3px;
+}
+
+/* Separador decorativo de migas de pan oculto para lectores de pantalla */
+.ruta-migas > ol > li + li::before {
+  content: '/' / '';
+  margin-inline: 0.5rem;
+  color: #78716c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (forced-colors: active) {
-  :focus-visible {
+  :focus-visible,
+  .tarjeta-interactiva:has(a.tarjeta-enlace:focus-visible) {
     outline: 2px solid Highlight;
+  }
+
+  .esqueleto-pulso {
+    forced-color-adjust: none;
+    background-color: GrayText;
   }
 }
