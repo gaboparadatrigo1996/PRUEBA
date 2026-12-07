@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
-import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
 import './globals.css';
 
-const fuenteSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
+const fuenteSans = localFont({
+  src: './fuentes/plus-jakarta-sans-variable.woff2',
   variable: '--fuente-sans',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: '400 700',
 });
 
-const fuenteEditorial = Fraunces({
-  subsets: ['latin'],
+const fuenteEditorial = localFont({
+  src: './fuentes/fraunces-variable.woff2',
   variable: '--fuente-editorial',
   display: 'swap',
-  weight: ['500', '600', '700'],
+  weight: '500 700',
 });
 
 export const metadata: Metadata = {
