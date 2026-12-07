@@ -1,13 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import {
-  FormularioPropiedad,
-  type InfoTipoCambioPreview,
-} from '@/componentes/propiedades/formulario-propiedad';
+import { FormularioPropiedad } from '@/componentes/propiedades/formulario-propiedad';
 import { obtenerSesion } from '@/librerias/sesion';
 import { obtenerCatalogoCategorias } from '@/servicios/servicio-categorias';
-import { obtenerTipoCambioOficial } from '@/servicios/servicio-tipo-cambio';
+import { obtenerVistaPreviaTipoCambioServidor } from '@/servicios/servicio-tipo-cambio';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,15 +24,7 @@ export default async function PaginaNuevaPropiedad() {
 
   const [categorias, tipoCambioInicial] = await Promise.all([
     obtenerCatalogoCategorias(),
-    obtenerTipoCambioOficial()
-      .then<InfoTipoCambioPreview>((res) => ({
-        valorVenta: Number(res.valorVenta.toFixed(4)),
-        fechaReferencia: res.fechaReferencia.toISOString(),
-        fuente: res.fuente,
-        origen: res.origen,
-        aviso: res.aviso,
-      }))
-      .catch(() => null),
+    obtenerVistaPreviaTipoCambioServidor(),
   ]);
 
   return (

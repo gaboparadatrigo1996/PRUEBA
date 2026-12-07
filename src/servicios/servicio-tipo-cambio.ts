@@ -6,6 +6,7 @@ import {
   obtenerUltimoTipoCambioOficialBd,
   registrarTipoCambioOficialBd,
 } from '@/repositorios/repositorio-tipo-cambio';
+import type { VistaPreviaTipoCambioDto } from '@/tipos/dominio';
 import { esquemaRespuestaApiBcb } from '@/validaciones/tipo-cambio';
 
 export interface ResultadoTipoCambioOficial {
@@ -246,4 +247,23 @@ export async function obtenerTipoCambioOficial(
   throw new ErrorServicioExterno(
     'No se pudo obtener el tipo de cambio oficial del BCB en este momento y no existe una cotización previa registrada. Intenta nuevamente en unos minutos.'
   );
+}
+
+/**
+ * Obtiene un DTO serializable del tipo de cambio oficial para vistas previas en Server Components,
+ * devolviendo `null` si temporalmente no está disponible (evita bloquear la renderización del formulario).
+ */
+export async function obtenerVistaPreviaTipoCambioServidor(): Promise<VistaPreviaTipoCambioDto | null> {
+  try {
+    const cotizacion = await obtenerTipoCambioOficial();
+    return {
+      valorVenta: Number(cotizacion.valorVenta.toFixed(4)),
+      fechaReferencia: cotizacion.fechaReferencia.toISOString(),
+      fuente: cotizacion.fuente,
+      origen: cotizacion.origen,
+      aviso: cotizacion.aviso,
+    };
+  } catch {
+    return null;
+  }
 }

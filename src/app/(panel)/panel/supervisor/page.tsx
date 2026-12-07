@@ -23,6 +23,7 @@ import {
   formatearPrecioBob,
   formatearPrecioUsd,
 } from '@/librerias/formato';
+import { obtenerPrimerParametroUrl } from '@/librerias/parametros-url';
 import { obtenerSesion } from '@/librerias/sesion';
 import {
   obtenerHistorialRevisiones,
@@ -46,10 +47,6 @@ interface PropiedadesPaginaSupervisor {
   }>;
 }
 
-function tomarTexto(valor: string | string[] | undefined): string | undefined {
-  return typeof valor === 'string' ? valor : Array.isArray(valor) ? valor[0] : undefined;
-}
-
 export default async function PaginaPanelSupervisor({ searchParams }: PropiedadesPaginaSupervisor) {
   const sesion = await obtenerSesion();
   if (!sesion) {
@@ -60,9 +57,10 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
   }
 
   const parametros = await searchParams;
-  const vista = tomarTexto(parametros.vista) === 'historial' ? 'historial' : 'pendientes';
-  const decisionCruda = tomarTexto(parametros.decision);
-  const paginaCruda = tomarTexto(parametros.pagina);
+  const vista =
+    obtenerPrimerParametroUrl(parametros.vista) === 'historial' ? 'historial' : 'pendientes';
+  const decisionCruda = obtenerPrimerParametroUrl(parametros.decision);
+  const paginaCruda = obtenerPrimerParametroUrl(parametros.pagina);
 
   const validacion = esquemaFiltrosRevisiones.safeParse({
     decision: decisionCruda,

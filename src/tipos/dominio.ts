@@ -131,3 +131,11 @@ export interface ResultadoPaginado<T> {
   elementos: T[];
   paginacion: MetadatosPaginacion;
 }
+
+export interface VistaPreviaTipoCambioDto {
+  valorVenta: number;
+  fechaReferencia: string;
+  fuente: string;
+  origen: 'api_externa' | 'respaldo_bd';
+  aviso: string | null;
+}

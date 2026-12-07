@@ -26,21 +26,18 @@ import {
   formatearPrecioBob,
   formatearPrecioUsd,
 } from '@/librerias/formato';
-import type { CategoriaDto, PropiedadGestionDto, RespuestaApi } from '@/tipos/dominio';
+import type {
+  CategoriaDto,
+  PropiedadGestionDto,
+  RespuestaApi,
+  VistaPreviaTipoCambioDto,
+} from '@/tipos/dominio';
 import { esquemaActualizarPropiedad, esquemaCrearPropiedad } from '@/validaciones/propiedades';
-
-export interface InfoTipoCambioPreview {
-  valorVenta: number;
-  fechaReferencia: string;
-  fuente: string;
-  origen: 'api_externa' | 'respaldo_bd';
-  aviso: string | null;
-}
 
 interface PropiedadesFormularioPropiedad {
   modo: 'crear' | 'editar';
   categorias: CategoriaDto[];
-  tipoCambioInicial: InfoTipoCambioPreview | null;
+  tipoCambioInicial: VistaPreviaTipoCambioDto | null;
   propiedadInicial?: PropiedadGestionDto;
 }
 
@@ -94,7 +91,7 @@ export function FormularioPropiedad({
   const [imagenPrincipal, setImagenPrincipal] = useState(imagenInicial);
   const [modoImagen, setModoImagen] = useState<'archivo' | 'url'>(modoImagenPorDefecto);
 
-  const [tipoCambio, setTipoCambio] = useState<InfoTipoCambioPreview | null>(tipoCambioInicial);
+  const [tipoCambio, setTipoCambio] = useState<VistaPreviaTipoCambioDto | null>(tipoCambioInicial);
   const [cargandoTipoCambio, setCargandoTipoCambio] = useState(tipoCambioInicial === null);
 
   const [tocados, setTocados] = useState<Partial<Record<NombreCampo, boolean>>>({});
@@ -114,7 +111,7 @@ export function FormularioPropiedad({
     async function cargarTipoCambioInterno(): Promise<void> {
       try {
         const respuesta = await fetch('/api/tipo-cambio');
-        const cuerpo = (await respuesta.json()) as RespuestaApi<InfoTipoCambioPreview>;
+        const cuerpo = (await respuesta.json()) as RespuestaApi<VistaPreviaTipoCambioDto>;
         if (!cancelado && respuesta.ok && cuerpo.exito) {
           setTipoCambio(cuerpo.datos);
         }

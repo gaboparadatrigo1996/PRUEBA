@@ -6,6 +6,7 @@ import { EstadoVacio } from '@/componentes/compartidos/estado-vacio';
 import { Paginacion } from '@/componentes/compartidos/paginacion';
 import { FiltrosCatalogoPublico } from '@/componentes/propiedades/filtros-catalogo-publico';
 import { TarjetaPropiedad } from '@/componentes/propiedades/tarjeta-propiedad';
+import { obtenerPrimerParametroUrl } from '@/librerias/parametros-url';
 import { obtenerCatalogoCategorias } from '@/servicios/servicio-categorias';
 import { obtenerPropiedadesPublicas } from '@/servicios/servicio-propiedades';
 import { esquemaFiltrosPublicos } from '@/validaciones/propiedades';
@@ -26,17 +27,13 @@ interface PropiedadesPaginaCatalogo {
   }>;
 }
 
-function tomarPrimerValor(valor: string | string[] | undefined): string | undefined {
-  return typeof valor === 'string' ? valor : Array.isArray(valor) ? valor[0] : undefined;
-}
-
 export default async function PaginaPropiedadesPublicas({
   searchParams,
 }: PropiedadesPaginaCatalogo) {
   const parametrosBrutos = await searchParams;
-  const busquedaCruda = tomarPrimerValor(parametrosBrutos.busqueda);
-  const categoriaCruda = tomarPrimerValor(parametrosBrutos.categoriaId);
-  const paginaCruda = tomarPrimerValor(parametrosBrutos.pagina);
+  const busquedaCruda = obtenerPrimerParametroUrl(parametrosBrutos.busqueda);
+  const categoriaCruda = obtenerPrimerParametroUrl(parametrosBrutos.categoriaId);
+  const paginaCruda = obtenerPrimerParametroUrl(parametrosBrutos.pagina);
 
   const validacionFiltros = esquemaFiltrosPublicos.safeParse({
     busqueda: busquedaCruda,

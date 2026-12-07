@@ -3,17 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
-import {
-  FormularioPropiedad,
-  type InfoTipoCambioPreview,
-} from '@/componentes/propiedades/formulario-propiedad';
+import { FormularioPropiedad } from '@/componentes/propiedades/formulario-propiedad';
 import { InsigniaEstado } from '@/componentes/ui/insignia-estado';
 import { ErrorNoAutorizado, ErrorNoEncontrado } from '@/librerias/errores';
 import { puedeEditarOEliminarPropiedad } from '@/librerias/maquina-estados';
 import { obtenerSesion } from '@/librerias/sesion';
 import { obtenerCatalogoCategorias } from '@/servicios/servicio-categorias';
 import { obtenerDetallePropiedadDelAgente } from '@/servicios/servicio-propiedades';
-import { obtenerTipoCambioOficial } from '@/servicios/servicio-tipo-cambio';
+import { obtenerVistaPreviaTipoCambioServidor } from '@/servicios/servicio-tipo-cambio';
 import { esquemaIdUuid } from '@/validaciones/comunes';
 
 export const dynamic = 'force-dynamic';
@@ -87,15 +84,7 @@ export default async function PaginaEditarPropiedad({ params }: PropiedadesPagin
 
   const [categorias, tipoCambioInicial] = await Promise.all([
     obtenerCatalogoCategorias(),
-    obtenerTipoCambioOficial()
-      .then<InfoTipoCambioPreview>((res) => ({
-        valorVenta: Number(res.valorVenta.toFixed(4)),
-        fechaReferencia: res.fechaReferencia.toISOString(),
-        fuente: res.fuente,
-        origen: res.origen,
-        aviso: res.aviso,
-      }))
-      .catch(() => null),
+    obtenerVistaPreviaTipoCambioServidor(),
   ]);
 
   return (

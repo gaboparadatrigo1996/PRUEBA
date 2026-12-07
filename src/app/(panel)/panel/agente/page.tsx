@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { Paginacion } from '@/componentes/compartidos/paginacion';
 import { ListaPropiedadesAgente } from '@/componentes/panel/lista-propiedades-agente';
+import { obtenerPrimerParametroUrl } from '@/librerias/parametros-url';
 import { obtenerSesion } from '@/librerias/sesion';
 import {
   obtenerConteoPropiedadesAgente,
@@ -25,10 +26,6 @@ interface PropiedadesPaginaAgente {
   }>;
 }
 
-function tomarTexto(valor: string | string[] | undefined): string | undefined {
-  return typeof valor === 'string' ? valor : Array.isArray(valor) ? valor[0] : undefined;
-}
-
 export default async function PaginaPanelAgente({ searchParams }: PropiedadesPaginaAgente) {
   const sesion = await obtenerSesion();
   if (!sesion) {
@@ -39,9 +36,9 @@ export default async function PaginaPanelAgente({ searchParams }: PropiedadesPag
   }
 
   const parametros = await searchParams;
-  const estadoCrudo = tomarTexto(parametros.estado);
-  const paginaCruda = tomarTexto(parametros.pagina);
-  const avisoInicial = tomarTexto(parametros.aviso);
+  const estadoCrudo = obtenerPrimerParametroUrl(parametros.estado);
+  const paginaCruda = obtenerPrimerParametroUrl(parametros.pagina);
+  const avisoInicial = obtenerPrimerParametroUrl(parametros.aviso);
 
   const validacion = esquemaFiltrosAgente.safeParse({
     estado: estadoCrudo,
