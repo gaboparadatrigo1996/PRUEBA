@@ -3,21 +3,60 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { NOMBRE_COOKIE_SESION } from '@/librerias/cookies';
 import { verificarTokenSesion } from '@/librerias/token-sesion';
 
+const METODOS_MUTADORES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
 function obtenerRutaBaseRol(rol: 'AGENTE' | 'SUPERVISOR'): string {
   return rol === 'SUPERVISOR' ? '/panel/supervisor' : '/panel/agente';
 }
 
 /**
- * Protege las rutas privadas `/panel/**` verificando sesión JWT y autorización por rol.
- * - Sin sesión válida: redirige a `/ingresar`.
- * - Rol incorrecto para el área solicitada: bloquea con HTTP 403 mostrando `/acceso-denegado`.
- * - Usuario autenticado en `/ingresar`: redirige a su panel correspondiente.
+ * Protección CSRF complementaria a `SameSite=Lax`:
+ * si el navegador envía cabecera `Origin` en una mutación `/api/**`,
+ * valida que coincida con el host actual de la aplicación (compatible con proxy inverso Railway).
+ */
+function esOrigenPermitidoParaMutacion(solicitud: NextRequest): boolean {
+  const origen = solicitud.headers.get('origin');
+  if (!origen) {
+    return true;
+  }
+
+  try {
+    const hostOrigen = new URL(origen).host.toLowerCase();
+    const hostReenviado = solicitud.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+    const hostActual = (hostReenviado || solicitud.headers.get('host') || '').toLowerCase();
+    return Boolean(hostActual) && hostOrigen === hostActual;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Protege:
+ * 1. Mutaciones `/api/**` contra CSRF por origen cruzado.
+ * 2. Rutas privadas `/panel/**` verificando sesión JWT y rol (`403` si el rol no corresponde).
+ * 3. Redirección de usuarios ya autenticados que visitan `/ingresar`.
  *
- * Nota de seguridad: esta capa protege la navegación, pero cada Route Handler y
- * Server Component vuelve a validar sesión y rol contra PostgreSQL en servidor.
+ * Defensa en profundidad: cada Route Handler y Server Component vuelve a validar sesión y rol en BD.
  */
 export async function middleware(solicitud: NextRequest) {
   const { pathname, search } = solicitud.nextUrl;
+
+  if (pathname.startsWith('/api/') && METODOS_MUTADORES.has(solicitud.method)) {
+    if (!esOrigenPermitidoParaMutacion(solicitud)) {
+      return NextResponse.json(
+        {
+          exito: false,
+          error: {
+            codigo: 'ORIGEN_NO_PERMITIDO',
+            mensaje: 'Solicitud bloqueada por política de seguridad de origen (CSRF).',
+          },
+        },
+        { status: 403 }
+      );
+    }
+    return NextResponse.next();
+  }
+
   const token = solicitud.cookies.get(NOMBRE_COOKIE_SESION)?.value;
   const sesion = token ? await verificarTokenSesion(token) : null;
 
@@ -56,5 +95,5 @@ export async function middleware(solicitud: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/panel', '/panel/:path*', '/ingresar'],
+  matcher: ['/api/:path*', '/panel', '/panel/:path*', '/ingresar'],
 };
