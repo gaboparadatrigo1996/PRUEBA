@@ -6,3 +6,4 @@ almacenamiento/
 .agents/
 skills-lock.json
 prisma/migrations/
+.~lock.*

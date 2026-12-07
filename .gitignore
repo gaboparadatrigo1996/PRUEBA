@@ -36,6 +36,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+.~lock.*
 
 # Documentos internos de trabajo que no deben subirse al repositorio público
 prompt-maestro-portal-inmobiliario.md
