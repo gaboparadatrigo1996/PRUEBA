@@ -51,6 +51,13 @@ export const seleccionPropiedadGestion = {
       },
     },
   },
+  imagenes: {
+    orderBy: { orden: 'asc' as const },
+    select: {
+      url: true,
+      orden: true,
+    },
+  },
 } satisfies Prisma.PropiedadSelect;
 
 export const seleccionPropiedadPublica = {
@@ -75,6 +82,13 @@ export const seleccionPropiedadPublica = {
     select: {
       id: true,
       nombreCompleto: true,
+    },
+  },
+  imagenes: {
+    orderBy: { orden: 'asc' as const },
+    select: {
+      url: true,
+      orden: true,
     },
   },
 } satisfies Prisma.PropiedadSelect;
@@ -176,6 +190,7 @@ export async function buscarPropiedadPorIdBd(id: string): Promise<PropiedadGesti
 export async function crearPropiedadBd(datos: {
   titulo: string;
   imagenPrincipal: string | null;
+  imagenesGaleria: string[];
   ciudad: string;
   zona: string;
   agenteId: string;
@@ -186,11 +201,22 @@ export async function crearPropiedadBd(datos: {
   precioBob: Prisma.Decimal;
   fechaTipoCambio: Date;
 }): Promise<PropiedadGestionBd> {
+  const { imagenesGaleria, ...camposPropiedad } = datos;
   return clientePrisma.propiedad.create({
     data: {
-      ...datos,
+      ...camposPropiedad,
       estado: EstadoPropiedad.BORRADOR,
       fechaPublicacion: null,
+      ...(imagenesGaleria.length > 0
+        ? {
+            imagenes: {
+              create: imagenesGaleria.map((url, indice) => ({
+                url,
+                orden: indice,
+              })),
+            },
+          }
+        : {}),
     },
     select: seleccionPropiedadGestion,
   });
@@ -201,6 +227,7 @@ export async function actualizarPropiedadBd(
   datos: {
     titulo: string;
     imagenPrincipal: string | null;
+    imagenesGaleria: string[];
     ciudad: string;
     zona: string;
     descripcion: string;
@@ -211,9 +238,19 @@ export async function actualizarPropiedadBd(
     fechaTipoCambio: Date;
   }
 ): Promise<PropiedadGestionBd> {
+  const { imagenesGaleria, ...camposPropiedad } = datos;
   return clientePrisma.propiedad.update({
     where: { id },
-    data: datos,
+    data: {
+      ...camposPropiedad,
+      imagenes: {
+        deleteMany: {},
+        create: imagenesGaleria.map((url, indice) => ({
+          url,
+          orden: indice,
+        })),
+      },
+    },
     select: seleccionPropiedadGestion,
   });
 }

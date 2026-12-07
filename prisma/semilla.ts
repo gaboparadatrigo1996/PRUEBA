@@ -20,14 +20,88 @@ function calcularPrecioBob(precioUsd: Prisma.Decimal, tipoCambio: Prisma.Decimal
   return precioUsd.mul(tipoCambio).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
 }
 
+const GALERIA_SEMILLA = [
+  {
+    id: '60000000-0000-4000-8000-000000000001',
+    propiedadId: '40000000-0000-4000-8000-000000000001',
+    url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
+    orden: 0,
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000002',
+    propiedadId: '40000000-0000-4000-8000-000000000001',
+    url: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1200&q=80',
+    orden: 1,
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000003',
+    propiedadId: '40000000-0000-4000-8000-000000000001',
+    url: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80',
+    orden: 2,
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000004',
+    propiedadId: '40000000-0000-4000-8000-000000000002',
+    url: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80',
+    orden: 0,
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000005',
+    propiedadId: '40000000-0000-4000-8000-000000000002',
+    url: 'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1200&q=80',
+    orden: 1,
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000006',
+    propiedadId: '40000000-0000-4000-8000-000000000008',
+    url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80',
+    orden: 0,
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000007',
+    propiedadId: '40000000-0000-4000-8000-000000000008',
+    url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+    orden: 1,
+  },
+];
+
+async function poblarGaleriaInicial(): Promise<void> {
+  for (const foto of GALERIA_SEMILLA) {
+    const existePropiedad = await prisma.propiedad.findUnique({
+      where: { id: foto.propiedadId },
+      select: { id: true },
+    });
+    if (!existePropiedad) {
+      continue;
+    }
+    await prisma.imagenPropiedad.upsert({
+      where: { id: foto.id },
+      update: {
+        propiedadId: foto.propiedadId,
+        url: foto.url,
+        orden: foto.orden,
+      },
+      create: foto,
+    });
+  }
+}
+
 async function ejecutarSemilla(): Promise<void> {
   const soloSiVacio = process.argv.includes('--si-vacio');
   if (soloSiVacio) {
     const totalUsuarios = await prisma.usuario.count();
     if (totalUsuarios > 0) {
-      console.warn(
-        `Base de datos ya inicializada (${totalUsuarios} usuarios existentes); se omite semilla automática.`
-      );
+      const totalGaleria = await prisma.imagenPropiedad.count();
+      if (totalGaleria === 0) {
+        await poblarGaleriaInicial();
+        console.warn(
+          'Galería inicial de propiedades destacadas poblada sin alterar datos existentes.'
+        );
+      } else {
+        console.warn(
+          `Base de datos ya inicializada (${totalUsuarios} usuarios existentes); se omite semilla automática.`
+        );
+      }
       return;
     }
   }
@@ -511,8 +585,11 @@ async function ejecutarSemilla(): Promise<void> {
     });
   }
 
+  // 6. Galería secundaria de fotografías para propiedades destacadas
+  await poblarGaleriaInicial();
+
   console.warn(
-    `Semilla ejecutada correctamente: 3 usuarios, ${definicionCategorias.length} categorías, ${propiedadesSemilla.length} propiedades, ${revisionesSemilla.length} revisiones y 1 tipo de cambio oficial.`
+    `Semilla ejecutada correctamente: 3 usuarios, ${definicionCategorias.length} categorías, ${propiedadesSemilla.length} propiedades, ${revisionesSemilla.length} revisiones, ${GALERIA_SEMILLA.length} fotos de galería y 1 tipo de cambio oficial.`
   );
 }
 

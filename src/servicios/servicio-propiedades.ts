@@ -48,6 +48,7 @@ export function mapearPropiedadPublica(registro: PropiedadPublicaBd): PropiedadP
     id: registro.id,
     titulo: registro.titulo,
     imagenPrincipal: registro.imagenPrincipal,
+    imagenesGaleria: registro.imagenes.map((img) => img.url),
     fechaPublicacion: (registro.fechaPublicacion ?? new Date()).toISOString(),
     ciudad: registro.ciudad,
     zona: registro.zona,
@@ -66,6 +67,7 @@ export function mapearPropiedadGestion(registro: PropiedadGestionBd): PropiedadG
     id: registro.id,
     titulo: registro.titulo,
     imagenPrincipal: registro.imagenPrincipal,
+    imagenesGaleria: registro.imagenes.map((img) => img.url),
     fechaPublicacion: registro.fechaPublicacion ? registro.fechaPublicacion.toISOString() : null,
     ciudad: registro.ciudad,
     zona: registro.zona,
@@ -159,9 +161,14 @@ export async function crearPropiedadDeAgente(
   const precioUsdDecimal = new Prisma.Decimal(datos.precioUsd.toFixed(2));
   const precioBobDecimal = calcularPrecioBolivianos(precioUsdDecimal, tipoCambio.valorVenta);
 
+  const galeriaLimpia = (datos.imagenesGaleria ?? []).filter(
+    (url) => url !== datos.imagenPrincipal
+  );
+
   const creada = await crearPropiedadBd({
     titulo: datos.titulo,
     imagenPrincipal: datos.imagenPrincipal,
+    imagenesGaleria: galeriaLimpia,
     ciudad: datos.ciudad,
     zona: datos.zona,
     agenteId,
@@ -200,11 +207,22 @@ export async function actualizarPropiedadDeAgente(
     fechaTipoCambio = tipoCambioVigente.fechaReferencia;
   }
 
-  const imagenAnterior = propiedadActual.imagenPrincipal;
+  const galeriaLimpia = (datos.imagenesGaleria ?? []).filter(
+    (url) => url !== datos.imagenPrincipal
+  );
+  const imagenesAnteriores = [
+    ...(propiedadActual.imagenPrincipal ? [propiedadActual.imagenPrincipal] : []),
+    ...propiedadActual.imagenes.map((img) => img.url),
+  ];
+  const conjuntoNuevas = new Set<string>([
+    ...(datos.imagenPrincipal ? [datos.imagenPrincipal] : []),
+    ...galeriaLimpia,
+  ]);
 
   const actualizada = await actualizarPropiedadBd(propiedadActual.id, {
     titulo: datos.titulo,
     imagenPrincipal: datos.imagenPrincipal,
+    imagenesGaleria: galeriaLimpia,
     ciudad: datos.ciudad,
     zona: datos.zona,
     descripcion: datos.descripcion,
@@ -215,8 +233,10 @@ export async function actualizarPropiedadDeAgente(
     fechaTipoCambio,
   });
 
-  if (imagenAnterior && imagenAnterior !== datos.imagenPrincipal) {
-    await eliminarImagenLocalSiAplica(imagenAnterior);
+  for (const urlAnterior of imagenesAnteriores) {
+    if (!conjuntoNuevas.has(urlAnterior)) {
+      await eliminarImagenLocalSiAplica(urlAnterior);
+    }
   }
 
   return mapearPropiedadGestion(actualizada);
@@ -230,7 +250,13 @@ export async function eliminarPropiedadDeAgente(
   exigirPropiedadEditable(propiedadActual.estado, 'eliminar');
 
   await eliminarPropiedadBd(propiedadActual.id);
-  await eliminarImagenLocalSiAplica(propiedadActual.imagenPrincipal);
+  const todasLasImagenes = [
+    ...(propiedadActual.imagenPrincipal ? [propiedadActual.imagenPrincipal] : []),
+    ...propiedadActual.imagenes.map((img) => img.url),
+  ];
+  for (const url of todasLasImagenes) {
+    await eliminarImagenLocalSiAplica(url);
+  }
 }
 
 export async function enviarPropiedadARevision(

@@ -3,17 +3,21 @@
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   ChevronDown,
   ImagePlus,
+  Images,
   Link2,
   Loader2,
   MessageSquareWarning,
+  Plus,
   Save,
   Send,
   Trash2,
   TrendingUp,
   Upload,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
@@ -75,6 +79,7 @@ export function FormularioPropiedad({
   const router = useRouter();
   const refFormulario = useRef<HTMLFormElement>(null);
   const refArchivo = useRef<HTMLInputElement>(null);
+  const refArchivoGaleria = useRef<HTMLInputElement>(null);
 
   const imagenInicial = propiedadInicial?.imagenPrincipal ?? '';
   const modoImagenPorDefecto: 'archivo' | 'url' =
@@ -89,6 +94,12 @@ export function FormularioPropiedad({
   );
   const [descripcion, setDescripcion] = useState(propiedadInicial?.descripcion ?? '');
   const [imagenPrincipal, setImagenPrincipal] = useState(imagenInicial);
+  const [imagenesGaleria, setImagenesGaleria] = useState<string[]>(
+    propiedadInicial?.imagenesGaleria ?? []
+  );
+  const [nuevaUrlGaleria, setNuevaUrlGaleria] = useState('');
+  const [errorGaleria, setErrorGaleria] = useState<string | null>(null);
+  const [subiendoGaleria, setSubiendoGaleria] = useState(false);
   const [modoImagen, setModoImagen] = useState<'archivo' | 'url'>(modoImagenPorDefecto);
 
   const [tipoCambio, setTipoCambio] = useState<VistaPreviaTipoCambioDto | null>(tipoCambioInicial);
@@ -141,6 +152,7 @@ export function FormularioPropiedad({
       precioUsd: precioUsd.trim() === '' ? undefined : precioUsd,
       descripcion,
       imagenPrincipal: imagenPrincipal.trim() === '' ? null : imagenPrincipal.trim(),
+      imagenesGaleria,
     };
   }
 
@@ -208,8 +220,93 @@ export function FormularioPropiedad({
     }
   }
 
+  async function manejarSubidaGaleria(evento: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const archivo = evento.target.files?.[0];
+    if (!archivo) {
+      return;
+    }
+
+    setErrorGaleria(null);
+    if (imagenesGaleria.length >= 6) {
+      setErrorGaleria('Alcanzaste el máximo de 6 fotografías adicionales en la galería.');
+      evento.target.value = '';
+      return;
+    }
+    if (archivo.size > 5 * 1024 * 1024) {
+      setErrorGaleria('La imagen supera el máximo permitido de 5 MB.');
+      evento.target.value = '';
+      return;
+    }
+
+    setSubiendoGaleria(true);
+    try {
+      const formulario = new FormData();
+      formulario.append('archivo', archivo);
+      const respuesta = await fetch('/api/archivos/subir', { method: 'POST', body: formulario });
+      const cuerpo = (await respuesta.json()) as RespuestaApi<DatosRespuestaSubida>;
+
+      if (!respuesta.ok || !cuerpo.exito) {
+        setErrorGaleria(!cuerpo.exito ? cuerpo.error.mensaje : 'No se pudo subir la imagen.');
+        return;
+      }
+
+      setImagenesGaleria((prev) =>
+        prev.includes(cuerpo.datos.url) ? prev : [...prev, cuerpo.datos.url]
+      );
+    } catch {
+      setErrorGaleria('Error de conexión al intentar subir la fotografía adicional.');
+    } finally {
+      setSubiendoGaleria(false);
+      evento.target.value = '';
+    }
+  }
+
+  function agregarUrlAGaleria(): void {
+    setErrorGaleria(null);
+    const limpia = nuevaUrlGaleria.trim();
+    if (!limpia) {
+      return;
+    }
+    if (imagenesGaleria.length >= 6) {
+      setErrorGaleria('Alcanzaste el máximo de 6 fotografías adicionales en la galería.');
+      return;
+    }
+    if (!esImagenPrevisualizable(limpia)) {
+      setErrorGaleria('Ingresa una URL HTTPS válida para agregar a la galería.');
+      return;
+    }
+    if (imagenesGaleria.includes(limpia) || limpia === imagenPrincipal.trim()) {
+      setErrorGaleria('Esta fotografía ya forma parte de la propiedad.');
+      return;
+    }
+    setImagenesGaleria((prev) => [...prev, limpia]);
+    setNuevaUrlGaleria('');
+  }
+
+  function moverFotoGaleria(indice: number, direccion: -1 | 1): void {
+    const destino = indice + direccion;
+    if (destino < 0 || destino >= imagenesGaleria.length) {
+      return;
+    }
+    setImagenesGaleria((prev) => {
+      const copia = [...prev];
+      const actual = copia[indice];
+      const objetivo = copia[destino];
+      if (actual === undefined || objetivo === undefined) {
+        return prev;
+      }
+      copia[indice] = objetivo;
+      copia[destino] = actual;
+      return copia;
+    });
+  }
+
+  function eliminarFotoGaleria(indice: number): void {
+    setImagenesGaleria((prev) => prev.filter((_, i) => i !== indice));
+  }
+
   async function guardarPropiedad(reenviarARevisionDespues: boolean): Promise<void> {
-    if (guardando || subiendoImagen) {
+    if (guardando || subiendoImagen || subiendoGaleria) {
       return;
     }
 
@@ -792,6 +889,120 @@ export function FormularioPropiedad({
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 etiquetaSinImagen="Sin imagen principal seleccionada"
               />
+            </div>
+
+            {/* Galería adicional ordenable (hasta 6 fotos) */}
+            <div className="space-y-3 border-t border-[#e7e2d9] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#44403c] uppercase">
+                  <Images className="h-4 w-4 text-[#163832]" aria-hidden="true" />
+                  <span>Galería adicional opcional ({imagenesGaleria.length} / 6)</span>
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={refArchivoGaleria}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(evento) => void manejarSubidaGaleria(evento)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={subiendoGaleria || imagenesGaleria.length >= 6}
+                    onClick={() => refArchivoGaleria.current?.click()}
+                    className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-xl border border-[#78716c] bg-white px-3 py-1.5 text-xs font-semibold text-[#1c1917] transition hover:border-[#163832] hover:bg-[#f1ede4] disabled:opacity-55"
+                  >
+                    {subiendoGaleria ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>Subir foto</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="url"
+                  aria-label="URL HTTPS de fotografía adicional"
+                  value={nuevaUrlGaleria}
+                  onChange={(e) => setNuevaUrlGaleria(e.target.value)}
+                  disabled={imagenesGaleria.length >= 6}
+                  placeholder="O pega una URL HTTPS adicional (ej. cocina, dormitorio, vista)..."
+                  className="min-h-[2.45rem] flex-1 rounded-xl border border-[#78716c] bg-white px-3 py-1.5 text-xs text-[#1c1917] placeholder:text-[#78716c] disabled:opacity-60"
+                />
+                <button
+                  type="button"
+                  disabled={imagenesGaleria.length >= 6 || nuevaUrlGaleria.trim().length === 0}
+                  onClick={agregarUrlAGaleria}
+                  className="inline-flex min-h-[2.45rem] items-center justify-center gap-1.5 rounded-xl bg-[#163832] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0f2924] disabled:opacity-55"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Agregar URL</span>
+                </button>
+              </div>
+
+              {errorGaleria ? (
+                <p role="alert" className="text-xs font-medium text-[#b91c1c]">
+                  {errorGaleria}
+                </p>
+              ) : null}
+
+              {imagenesGaleria.length > 0 ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {imagenesGaleria.map((url, indice) => {
+                    const esLocal = url.startsWith('/api/archivos/');
+                    return (
+                      <div
+                        key={`${url}-${indice}`}
+                        className="overflow-hidden rounded-xl border border-[#d6d3cd] bg-white"
+                      >
+                        <div className="relative aspect-[16/10] w-full bg-[#ebe6dc]">
+                          <Image
+                            src={url}
+                            alt={`Fotografía adicional ${indice + 1}`}
+                            fill
+                            sizes="220px"
+                            unoptimized={esLocal}
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-1 border-t border-[#ece7de] px-2 py-1.5">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={indice === 0}
+                              onClick={() => moverFotoGaleria(indice, -1)}
+                              aria-label={`Mover fotografía ${indice + 1} a la izquierda`}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#44403c] hover:bg-[#f1ede4] disabled:opacity-35"
+                            >
+                              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={indice === imagenesGaleria.length - 1}
+                              onClick={() => moverFotoGaleria(indice, 1)}
+                              aria-label={`Mover fotografía ${indice + 1} a la derecha`}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#44403c] hover:bg-[#f1ede4] disabled:opacity-35"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => eliminarFotoGaleria(indice)}
+                            aria-label={`Quitar fotografía adicional ${indice + 1}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#b91c1c] hover:bg-[#fef2f2]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
           </fieldset>
 

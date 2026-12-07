@@ -3,6 +3,21 @@ import { z } from 'zod';
 const REGEX_RUTA_ARCHIVO_LOCAL =
   /^\/api\/archivos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/i;
 
+export function esUrlImagenValida(valor: string): boolean {
+  if (valor.length > 500) {
+    return false;
+  }
+  if (REGEX_RUTA_ARCHIVO_LOCAL.test(valor)) {
+    return true;
+  }
+  try {
+    const urlAnalizada = new URL(valor);
+    return urlAnalizada.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Valida la imagen principal: opcional; si se envía, debe ser una URL HTTPS válida
  * o una ruta segura generada por nuestra ruta `/api/archivos/subir`.
@@ -18,23 +33,26 @@ export const esquemaImagenPrincipal = z
     const limpio = valor.trim();
     return limpio.length === 0 ? null : limpio;
   })
-  .refine((valor) => {
-    if (valor === null) {
-      return true;
-    }
-    if (valor.length > 500) {
-      return false;
-    }
-    if (REGEX_RUTA_ARCHIVO_LOCAL.test(valor)) {
-      return true;
-    }
-    try {
-      const urlAnalizada = new URL(valor);
-      return urlAnalizada.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  }, 'La imagen principal debe ser una URL HTTPS válida o un archivo subido mediante la plataforma (máximo 500 caracteres).');
+  .refine(
+    (valor) => valor === null || esUrlImagenValida(valor),
+    'La imagen principal debe ser una URL HTTPS válida o un archivo subido mediante la plataforma (máximo 500 caracteres).'
+  );
+
+export const esquemaImagenesGaleria = z
+  .array(
+    z
+      .string({ error: 'Cada imagen de galería debe ser una ruta o URL válida.' })
+      .trim()
+      .min(1, 'La URL de la imagen no puede estar vacía.')
+      .refine(
+        esUrlImagenValida,
+        'Cada imagen adicional debe ser una URL HTTPS válida o un archivo subido en la plataforma.'
+      )
+  )
+  .max(6, 'Puedes agregar como máximo 6 fotografías adicionales a la galería.')
+  .optional()
+  .default([])
+  .transform((lista) => Array.from(new Set(lista)));
 
 const esquemaPrecioUsd = z.coerce
   .number({ error: 'Ingresa un precio válido en dólares (USD).' })
@@ -53,6 +71,7 @@ const esquemaBasePropiedad = z.object({
     .min(5, 'El título debe tener al menos 5 caracteres.')
     .max(180, 'El título no puede superar los 180 caracteres.'),
   imagenPrincipal: esquemaImagenPrincipal,
+  imagenesGaleria: esquemaImagenesGaleria,
   ciudad: z
     .string({ error: 'La ciudad es obligatoria.' })
     .trim()

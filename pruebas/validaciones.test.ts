@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { validarEntorno } from '@/configuracion/entorno';
 import { formatearUbicacion } from '@/librerias/formato';
 import { esquemaIngreso } from '@/validaciones/autenticacion';
+import { esquemaCrearCategoria } from '@/validaciones/categorias';
 import { esquemaIdUuid, esquemaNombreArchivoSeguro } from '@/validaciones/comunes';
-import { esquemaCrearPropiedad } from '@/validaciones/propiedades';
+import { esquemaCrearPropiedad, esquemaImagenesGaleria } from '@/validaciones/propiedades';
 import { esquemaDevolverPropiedad } from '@/validaciones/revisiones';
 
 const PROPIEDAD_BASE_VALIDA = {
@@ -113,5 +114,40 @@ describe('Validaciones Zod compartidas', () => {
     expect(formatearUbicacion('Santa Cruz', '  Equipetrol Norte  ')).toBe(
       'Santa Cruz — Zona Equipetrol Norte'
     );
+  });
+
+  it('valida gestión de categorías y límites de la galería múltiple de fotos', () => {
+    expect(esquemaCrearCategoria.safeParse({ nombre: 'A' }).success).toBe(false);
+    const catOk = esquemaCrearCategoria.safeParse({
+      nombre: '  Galpón industrial  ',
+      descripcion: '',
+    });
+    expect(catOk.success).toBe(true);
+    if (catOk.success) {
+      expect(catOk.data.nombre).toBe('Galpón industrial');
+      expect(catOk.data.descripcion).toBeNull();
+    }
+
+    const galeriaOk = esquemaImagenesGaleria.safeParse([
+      'https://images.unsplash.com/photo-1',
+      'https://images.unsplash.com/photo-1',
+    ]);
+    expect(galeriaOk.success).toBe(true);
+    if (galeriaOk.success) {
+      expect(galeriaOk.data).toHaveLength(1);
+    }
+
+    expect(esquemaImagenesGaleria.safeParse(['http://insegura.bo/foto.jpg']).success).toBe(false);
+    expect(
+      esquemaImagenesGaleria.safeParse([
+        'https://a.bo/1.jpg',
+        'https://a.bo/2.jpg',
+        'https://a.bo/3.jpg',
+        'https://a.bo/4.jpg',
+        'https://a.bo/5.jpg',
+        'https://a.bo/6.jpg',
+        'https://a.bo/7.jpg',
+      ]).success
+    ).toBe(false);
   });
 });

@@ -80,9 +80,10 @@ model Propiedad {
   creadoEn           DateTime        @default(now()) @map("creado_en")
   actualizadoEn      DateTime        @updatedAt @map("actualizado_en")
 
-  agente     Usuario    @relation("PropiedadesAgente", fields: [agenteId], references: [id], onDelete: Restrict)
-  categoria  Categoria  @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  agente     Usuario           @relation("PropiedadesAgente", fields: [agenteId], references: [id], onDelete: Restrict)
+  categoria  Categoria         @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
   revisiones Revision[]
+  imagenes   ImagenPropiedad[]
 
   @@index([estado], map: "idx_propiedades_estado")
   @@index([agenteId], map: "idx_propiedades_agente_id")
@@ -90,6 +91,19 @@ model Propiedad {
   @@index([titulo], map: "idx_propiedades_titulo")
   @@index([estado, fechaPublicacion], map: "idx_propiedades_estado_fecha_publicacion")
   @@map("propiedades")
+}
+
+model ImagenPropiedad {
+  id          String   @id @default(uuid()) @db.Uuid
+  propiedadId String   @map("propiedad_id") @db.Uuid
+  url         String   @db.VarChar(500)
+  orden       Int      @default(0)
+  creadoEn    DateTime @default(now()) @map("creado_en")
+
+  propiedad Propiedad @relation(fields: [propiedadId], references: [id], onDelete: Cascade)
+
+  @@index([propiedadId, orden], map: "idx_imagenes_propiedad_orden")
+  @@map("imagenes_propiedad")
 }
 
 model Revision {

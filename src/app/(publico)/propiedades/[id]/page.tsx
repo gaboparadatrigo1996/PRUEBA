@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
+import { GaleriaPropiedad } from '@/componentes/propiedades/galeria-propiedad';
 import { InsigniaCategoria } from '@/componentes/ui/insignia-estado';
 import {
   formatearFechaPublicacion,
@@ -104,17 +104,14 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
       </nav>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Columna principal: imagen, título y descripción completa */}
-        <article className="space-y-6 lg:col-span-8">
-          <div className="overflow-hidden rounded-3xl border border-[#d6d3cd] bg-white shadow-sm">
-            <ImagenPropiedad
-              src={propiedad.imagenPrincipal}
-              alt={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
-              sizes="(max-width: 1024px) 100vw, 66vw"
-              prioritaria
-              etiquetaSinImagen="Propiedad publicada sin fotografía principal"
-            />
-          </div>
+        {/* Columna principal: galería, título y descripción completa */}
+        <article className="transicion-entrada space-y-6 lg:col-span-8">
+          <GaleriaPropiedad
+            imagenPrincipal={propiedad.imagenPrincipal}
+            imagenesGaleria={propiedad.imagenesGaleria}
+            altBase={`${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
+            etiquetaSinImagen="Propiedad publicada sin fotografía principal"
+          />
 
           <section className="rounded-3xl border border-[#d6d3cd] bg-white p-6 shadow-xs sm:p-8">
             <div className="flex flex-wrap items-center gap-3">

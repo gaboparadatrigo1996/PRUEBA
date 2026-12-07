@@ -38,6 +38,10 @@ export interface CategoriaDto {
   descripcion: string | null;
 }
 
+export interface CategoriaConConteoDto extends CategoriaDto {
+  totalPropiedades: number;
+}
+
 export interface RevisionResumenDto {
   id: string;
   decision: DecisionRevision;
@@ -53,6 +57,7 @@ export interface PropiedadPublicaDto {
   id: string;
   titulo: string;
   imagenPrincipal: string | null;
+  imagenesGaleria: string[];
   fechaPublicacion: string;
   ciudad: string;
   zona: string;
@@ -75,6 +80,7 @@ export interface PropiedadGestionDto {
   id: string;
   titulo: string;
   imagenPrincipal: string | null;
+  imagenesGaleria: string[];
   fechaPublicacion: string | null;
   ciudad: string;
   zona: string;
