@@ -1,0 +1,48 @@
+name: Integración Continua (CI)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  calidad-y-compilacion:
+    name: Formato, tipos, lint, pruebas y build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obtener código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias con lockfile congelado
+        run: pnpm install --frozen-lockfile
+
+      - name: Verificar formato Prettier
+        run: pnpm formato:verificar
+
+      - name: Verificar tipos TypeScript
+        run: pnpm tipos
+
+      - name: Ejecutar ESLint
+        run: pnpm lint
+
+      - name: Ejecutar pruebas automatizadas (Vitest)
+        run: pnpm pruebas
+
+      - name: Compilar aplicación de producción (Next.js)
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/portal_ci?schema=public
+          SECRETO_SESION: secreto-exclusivo-para-compilacion-ci-github-actions-32chars
+          URL_API_TIPO_CAMBIO: https://apibcb.cucu.bo/api/v1/tc/oficial
+          URL_PUBLICA_APLICACION: https://inmoandes-bolivia.vercel.app
+        run: pnpm build

@@ -48,8 +48,8 @@ La aplicación contempla **tres perfiles** diferenciados y **no cuenta con regis
 
 ### 3. Supervisor (`SUPERVISOR`)
 
-- Accede a `/panel/supervisor` para gestionar la bandeja de propiedades `EN_REVISION` y consultar el historial completo de dictámenes (`/panel/supervisor?vista=historial`).
-- Inspecciona la ficha completa e historial previo en `/panel/supervisor/[id]`.
+- Accede a `/panel/supervisor` con pestañas de cápsula deslizante para gestionar la bandeja de propiedades `EN_REVISION`, consultar el historial completo de dictámenes (`/panel/supervisor?vista=historial`) y administrar el catálogo de categorías (`/panel/supervisor/categorias`).
+- Inspecciona la ficha completa con galería interactiva e historial previo en `/panel/supervisor/[id]`.
 - **Aprueba** la publicación (el servidor asigna automáticamente `fecha_publicacion` y registra el dictamen en `revisiones` de forma atómica) o **devuelve** con observaciones obligatorias para que el agente corrija y reenvíe.
 
 ### Máquina de estados
@@ -175,6 +175,13 @@ erDiagram
         text observaciones
         timestamp creado_en
     }
+    imagenes_propiedad {
+        uuid id PK
+        uuid propiedad_id FK
+        varchar url
+        int orden
+        timestamp creado_en
+    }
     tipos_cambio_oficiales {
         uuid id PK
         decimal valor_venta
@@ -187,6 +194,7 @@ erDiagram
     usuarios ||--o{ propiedades : "registra (agente_id)"
     categorias ||--o{ propiedades : "clasifica (categoria_id)"
     propiedades ||--o{ revisiones : "acumula (propiedad_id)"
+    propiedades ||--o{ imagenes_propiedad : "galeria (propiedad_id)"
     usuarios ||--o{ revisiones : "dictamina (supervisor_id)"
 ```
 
@@ -235,8 +243,9 @@ Durante el desarrollo se utilizó un flujo asistido por IA de forma transparente
 
 ## Qué mejorarías con más tiempo
 
-1. **Galería múltiple de fotografías y procesamiento automático de imágenes:** permitir varias imágenes ordenables por propiedad sobre Vercel Blob con generación automática de recortes y variantes optimizadas.
-2. **Almacenamiento distribuido para el límite de intentos y caché:** mover `limite-intentos.ts` y la caché breve de tipo de cambio de memoria del proceso a Redis para soportar múltiples réplicas horizontales.
-3. **Notificaciones por correo electrónico y auditoría extendida:** notificar automáticamente al agente cuando una propiedad es aprobada o devuelta con observaciones, y registrar cambios de precios o ediciones por campo.
-4. **Revocación inmediata de sesiones y gestión administrativa de usuarios:** incorporar un listado de revocación de tokens o sesiones persistidas en PostgreSQL/Redis junto a un módulo de administración para crear/desactivar agentes y supervisores desde interfaz.
-5. **Pruebas E2E automatizadas en CI (GitHub Actions):** ejecutar `lint`, `tipos`, `pruebas`, `build` y una batería Playwright en cada Pull Request sobre PostgreSQL efímero.
+_(Las mejoras de galería múltiple ordenable, gestión de categorías para supervisores, buscador flotante, cápsula deslizante y pipeline CI en GitHub Actions ya fueron implementadas en la Fase 13.)_
+
+1. **Almacenamiento distribuido (Redis / Upstash) para límite de intentos y caché:** compartir el contador de intentos de inicio de sesión y la caché breve del tipo de cambio entre todas las instancias serverless de producción.
+2. **Notificaciones automáticas por correo electrónico (Resend / SMTP):** avisar al agente en tiempo real cuando una propiedad es aprobada o devuelta con observaciones.
+3. **Revocación inmediata de sesiones y administración de cuentas de usuario:** incorporar listado de revocación de JWT y módulo administrativo para altas/bajas y restablecimiento de contraseñas de agentes y supervisores.
+4. **Pruebas E2E Playwright en GitHub Actions:** complementar el workflow `.github/workflows/ci.yml` actual con recorridos automatizados de navegador sobre un servicio PostgreSQL efímero.

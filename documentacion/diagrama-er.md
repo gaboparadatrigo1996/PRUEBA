@@ -53,6 +53,14 @@ erDiagram
         timestamp creado_en
     }
 
+    imagenes_propiedad {
+        uuid id PK
+        uuid propiedad_id FK
+        varchar url
+        int orden
+        timestamp creado_en
+    }
+
     tipos_cambio_oficiales {
         uuid id PK
         decimal valor_venta "DECIMAL(10,4)"
@@ -65,6 +73,7 @@ erDiagram
     usuarios ||--o{ propiedades : "registra (agente_id)"
     categorias ||--o{ propiedades : "clasifica (categoria_id)"
     propiedades ||--o{ revisiones : "acumula historial (propiedad_id)"
+    propiedades ||--o{ imagenes_propiedad : "galeria adicional (propiedad_id)"
     usuarios ||--o{ revisiones : "dictamina (supervisor_id)"
 ```
 
