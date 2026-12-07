@@ -1,0 +1,247 @@
+import { EstadoPropiedad, Prisma } from '@prisma/client';
+
+import { ErrorNoAutorizado, ErrorNoEncontrado, ErrorValidacion } from '@/librerias/errores';
+import { exigirPropiedadEditable, exigirTransicionValida } from '@/librerias/maquina-estados';
+import { buscarCategoriaPorIdBd } from '@/repositorios/repositorio-categorias';
+import {
+  actualizarEstadoPropiedadBd,
+  actualizarPropiedadBd,
+  buscarPropiedadPorIdBd,
+  buscarPropiedadPublicaPorIdBd,
+  crearPropiedadBd,
+  eliminarPropiedadBd,
+  listarPropiedadesDeAgenteBd,
+  listarPropiedadesPublicasBd,
+  type PropiedadGestionBd,
+  type PropiedadPublicaBd,
+} from '@/repositorios/repositorio-propiedades';
+import { eliminarImagenLocalSiAplica } from '@/servicios/servicio-almacenamiento';
+import {
+  calcularPrecioBolivianos,
+  obtenerTipoCambioOficial,
+} from '@/servicios/servicio-tipo-cambio';
+import type {
+  MetadatosPaginacion,
+  PropiedadGestionDto,
+  PropiedadPublicaDto,
+  ResultadoPaginado,
+} from '@/tipos/dominio';
+import type {
+  DatosActualizarPropiedad,
+  DatosCrearPropiedad,
+  FiltrosPropiedadesAgente,
+  FiltrosPropiedadesPublicas,
+} from '@/validaciones/propiedades';
+
+function construirPaginacion(pagina: number, limite: number, total: number): MetadatosPaginacion {
+  return {
+    pagina,
+    limite,
+    total,
+    totalPaginas: Math.max(1, Math.ceil(total / limite)),
+  };
+}
+
+export function mapearPropiedadPublica(registro: PropiedadPublicaBd): PropiedadPublicaDto {
+  return {
+    id: registro.id,
+    titulo: registro.titulo,
+    imagenPrincipal: registro.imagenPrincipal,
+    fechaPublicacion: (registro.fechaPublicacion ?? new Date()).toISOString(),
+    ciudad: registro.ciudad,
+    zona: registro.zona,
+    descripcion: registro.descripcion,
+    precioUsd: Number(registro.precioUsd.toFixed(2)),
+    tipoCambioAplicado: Number(registro.tipoCambioAplicado.toFixed(4)),
+    precioBob: Number(registro.precioBob.toFixed(2)),
+    fechaTipoCambio: registro.fechaTipoCambio.toISOString(),
+    categoria: registro.categoria,
+    agente: registro.agente,
+  };
+}
+
+export function mapearPropiedadGestion(registro: PropiedadGestionBd): PropiedadGestionDto {
+  return {
+    id: registro.id,
+    titulo: registro.titulo,
+    imagenPrincipal: registro.imagenPrincipal,
+    fechaPublicacion: registro.fechaPublicacion ? registro.fechaPublicacion.toISOString() : null,
+    ciudad: registro.ciudad,
+    zona: registro.zona,
+    descripcion: registro.descripcion,
+    precioUsd: Number(registro.precioUsd.toFixed(2)),
+    tipoCambioAplicado: Number(registro.tipoCambioAplicado.toFixed(4)),
+    precioBob: Number(registro.precioBob.toFixed(2)),
+    fechaTipoCambio: registro.fechaTipoCambio.toISOString(),
+    estado: registro.estado,
+    creadoEn: registro.creadoEn.toISOString(),
+    actualizadoEn: registro.actualizadoEn.toISOString(),
+    categoria: registro.categoria,
+    agente: registro.agente,
+    revisiones: registro.revisiones.map((rev) => ({
+      id: rev.id,
+      decision: rev.decision,
+      observaciones: rev.observaciones,
+      creadoEn: rev.creadoEn.toISOString(),
+      supervisor: rev.supervisor,
+    })),
+  };
+}
+
+async function exigirPropiedadPropiaDelAgente(
+  propiedadId: string,
+  agenteId: string
+): Promise<PropiedadGestionBd> {
+  const propiedad = await buscarPropiedadPorIdBd(propiedadId);
+  if (!propiedad) {
+    throw new ErrorNoEncontrado('La propiedad solicitada no existe.');
+  }
+  if (propiedad.agenteId !== agenteId) {
+    throw new ErrorNoAutorizado('No tienes permisos para acceder o modificar esta propiedad.');
+  }
+  return propiedad;
+}
+
+async function exigirCategoriaExistente(categoriaId: string): Promise<void> {
+  const categoria = await buscarCategoriaPorIdBd(categoriaId);
+  if (!categoria) {
+    throw new ErrorValidacion('La categoría seleccionada no existe.', {
+      categoriaId: ['Selecciona una categoría válida del catálogo.'],
+    });
+  }
+}
+
+export async function obtenerPropiedadesPublicas(
+  filtros: FiltrosPropiedadesPublicas
+): Promise<ResultadoPaginado<PropiedadPublicaDto>> {
+  const { registros, total } = await listarPropiedadesPublicasBd(filtros);
+  return {
+    elementos: registros.map(mapearPropiedadPublica),
+    paginacion: construirPaginacion(filtros.pagina, filtros.limite, total),
+  };
+}
+
+export async function obtenerDetallePropiedadPublica(id: string): Promise<PropiedadPublicaDto> {
+  const propiedad = await buscarPropiedadPublicaPorIdBd(id);
+  if (!propiedad) {
+    throw new ErrorNoEncontrado('La propiedad solicitada no está disponible.');
+  }
+  return mapearPropiedadPublica(propiedad);
+}
+
+export async function obtenerPropiedadesDelAgente(
+  agenteId: string,
+  filtros: FiltrosPropiedadesAgente
+): Promise<ResultadoPaginado<PropiedadGestionDto>> {
+  const { registros, total } = await listarPropiedadesDeAgenteBd(agenteId, filtros);
+  return {
+    elementos: registros.map(mapearPropiedadGestion),
+    paginacion: construirPaginacion(filtros.pagina, filtros.limite, total),
+  };
+}
+
+export async function obtenerDetallePropiedadDelAgente(
+  propiedadId: string,
+  agenteId: string
+): Promise<PropiedadGestionDto> {
+  const propiedad = await exigirPropiedadPropiaDelAgente(propiedadId, agenteId);
+  return mapearPropiedadGestion(propiedad);
+}
+
+export async function crearPropiedadDeAgente(
+  agenteId: string,
+  datos: DatosCrearPropiedad
+): Promise<PropiedadGestionDto> {
+  await exigirCategoriaExistente(datos.categoriaId);
+
+  const tipoCambio = await obtenerTipoCambioOficial();
+  const precioUsdDecimal = new Prisma.Decimal(datos.precioUsd.toFixed(2));
+  const precioBobDecimal = calcularPrecioBolivianos(precioUsdDecimal, tipoCambio.valorVenta);
+
+  const creada = await crearPropiedadBd({
+    titulo: datos.titulo,
+    imagenPrincipal: datos.imagenPrincipal,
+    ciudad: datos.ciudad,
+    zona: datos.zona,
+    agenteId,
+    descripcion: datos.descripcion,
+    categoriaId: datos.categoriaId,
+    precioUsd: precioUsdDecimal,
+    tipoCambioAplicado: tipoCambio.valorVenta,
+    precioBob: precioBobDecimal,
+    fechaTipoCambio: tipoCambio.fechaReferencia,
+  });
+
+  return mapearPropiedadGestion(creada);
+}
+
+export async function actualizarPropiedadDeAgente(
+  propiedadId: string,
+  agenteId: string,
+  datos: DatosActualizarPropiedad
+): Promise<PropiedadGestionDto> {
+  const propiedadActual = await exigirPropiedadPropiaDelAgente(propiedadId, agenteId);
+  exigirPropiedadEditable(propiedadActual.estado, 'editar');
+  await exigirCategoriaExistente(datos.categoriaId);
+
+  const nuevoPrecioUsd = new Prisma.Decimal(datos.precioUsd.toFixed(2));
+  const precioCambio = !nuevoPrecioUsd.equals(propiedadActual.precioUsd);
+
+  let tipoCambioAplicado = propiedadActual.tipoCambioAplicado;
+  let precioBob = propiedadActual.precioBob;
+  let fechaTipoCambio = propiedadActual.fechaTipoCambio;
+
+  // Decisión aprobada: al modificar el precio en USD se consulta el tipo de cambio oficial vigente
+  if (precioCambio) {
+    const tipoCambioVigente = await obtenerTipoCambioOficial();
+    tipoCambioAplicado = tipoCambioVigente.valorVenta;
+    precioBob = calcularPrecioBolivianos(nuevoPrecioUsd, tipoCambioAplicado);
+    fechaTipoCambio = tipoCambioVigente.fechaReferencia;
+  }
+
+  const imagenAnterior = propiedadActual.imagenPrincipal;
+
+  const actualizada = await actualizarPropiedadBd(propiedadActual.id, {
+    titulo: datos.titulo,
+    imagenPrincipal: datos.imagenPrincipal,
+    ciudad: datos.ciudad,
+    zona: datos.zona,
+    descripcion: datos.descripcion,
+    categoriaId: datos.categoriaId,
+    precioUsd: nuevoPrecioUsd,
+    tipoCambioAplicado,
+    precioBob,
+    fechaTipoCambio,
+  });
+
+  if (imagenAnterior && imagenAnterior !== datos.imagenPrincipal) {
+    await eliminarImagenLocalSiAplica(imagenAnterior);
+  }
+
+  return mapearPropiedadGestion(actualizada);
+}
+
+export async function eliminarPropiedadDeAgente(
+  propiedadId: string,
+  agenteId: string
+): Promise<void> {
+  const propiedadActual = await exigirPropiedadPropiaDelAgente(propiedadId, agenteId);
+  exigirPropiedadEditable(propiedadActual.estado, 'eliminar');
+
+  await eliminarPropiedadBd(propiedadActual.id);
+  await eliminarImagenLocalSiAplica(propiedadActual.imagenPrincipal);
+}
+
+export async function enviarPropiedadARevision(
+  propiedadId: string,
+  agenteId: string
+): Promise<PropiedadGestionDto> {
+  const propiedadActual = await exigirPropiedadPropiaDelAgente(propiedadId, agenteId);
+  exigirTransicionValida(propiedadActual.estado, EstadoPropiedad.EN_REVISION);
+
+  const actualizada = await actualizarEstadoPropiedadBd(
+    propiedadActual.id,
+    EstadoPropiedad.EN_REVISION
+  );
+  return mapearPropiedadGestion(actualizada);
+}
