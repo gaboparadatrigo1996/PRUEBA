@@ -1,0 +1,253 @@
+import { ArrowLeft, Calendar, CheckCircle2, MapPin, TrendingUp, User } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
+import { InsigniaCategoria } from '@/componentes/ui/insignia-estado';
+import {
+  formatearFechaPublicacion,
+  formatearPrecioBob,
+  formatearPrecioUsd,
+} from '@/librerias/formato';
+import { obtenerDetallePropiedadPublica } from '@/servicios/servicio-propiedades';
+import { esquemaIdUuid } from '@/validaciones/comunes';
+
+export const dynamic = 'force-dynamic';
+
+interface PropiedadesPaginaDetalle {
+  params: Promise<{ id: string }>;
+}
+
+async function cargarPropiedadAprobada(idCrudo: string) {
+  const validacion = esquemaIdUuid.safeParse(idCrudo);
+  if (!validacion.success) {
+    return null;
+  }
+
+  try {
+    return await obtenerDetallePropiedadPublica(validacion.data);
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({ params }: PropiedadesPaginaDetalle): Promise<Metadata> {
+  const { id } = await params;
+  const propiedad = await cargarPropiedadAprobada(id);
+
+  if (!propiedad) {
+    return {
+      title: 'Propiedad no encontrada',
+      description: 'La propiedad solicitada no existe o no está disponible públicamente.',
+    };
+  }
+
+  const resumen = `${propiedad.categoria.nombre} en ${propiedad.zona}, ${propiedad.ciudad} · ${formatearPrecioUsd(propiedad.precioUsd)} (${formatearPrecioBob(propiedad.precioBob)}).`;
+
+  return {
+    title: propiedad.titulo,
+    description: resumen,
+    openGraph: {
+      title: propiedad.titulo,
+      description: resumen,
+      type: 'article',
+      ...(propiedad.imagenPrincipal ? { images: [propiedad.imagenPrincipal] } : {}),
+    },
+  };
+}
+
+export default async function PaginaDetallePropiedadPublica({ params }: PropiedadesPaginaDetalle) {
+  const { id } = await params;
+  const propiedad = await cargarPropiedadAprobada(id);
+
+  if (!propiedad) {
+    notFound();
+  }
+
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      {/* Ruta de navegación accesible (Modern Web Guidance) */}
+      <nav aria-label="Ruta de navegación" className="ruta-migas mb-6 text-sm text-[#57534e]">
+        <ol className="flex flex-wrap items-center">
+          <li>
+            <Link
+              href="/propiedades"
+              className="underline-offset-4 transition hover:text-[#163832] hover:underline"
+            >
+              Propiedades
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={`/propiedades?categoriaId=${propiedad.categoria.id}`}
+              className="underline-offset-4 transition hover:text-[#163832] hover:underline"
+            >
+              {propiedad.categoria.nombre}
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={`/propiedades/${propiedad.id}`}
+              aria-current="page"
+              className="font-semibold text-[#1c1917]"
+            >
+              {propiedad.titulo}
+            </Link>
+          </li>
+        </ol>
+      </nav>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        {/* Columna principal: imagen, título y descripción completa */}
+        <article className="space-y-6 lg:col-span-8">
+          <div className="overflow-hidden rounded-3xl border border-[#d6d3cd] bg-white shadow-sm">
+            <ImagenPropiedad
+              src={propiedad.imagenPrincipal}
+              alt={`Fotografía principal de ${propiedad.titulo} en ${propiedad.zona}, ${propiedad.ciudad}`}
+              sizes="(max-width: 1024px) 100vw, 66vw"
+              prioritaria
+              etiquetaSinImagen="Propiedad publicada sin fotografía principal"
+            />
+          </div>
+
+          <section className="rounded-3xl border border-[#d6d3cd] bg-white p-6 shadow-xs sm:p-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <InsigniaCategoria nombre={propiedad.categoria.nombre} />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#86efac] bg-[#f0fdf4] px-3 py-1 text-xs font-semibold text-[#166534]">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Publicación aprobada</span>
+              </span>
+            </div>
+
+            <h1 className="mt-4 font-serif text-3xl leading-tight font-semibold tracking-tight text-[#1c1917] sm:text-4xl">
+              {propiedad.titulo}
+            </h1>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#ece7de] pb-5 text-sm text-[#57534e]">
+              <p className="flex items-center gap-1.5 font-medium text-[#1c1917]">
+                <MapPin className="h-4 w-4 shrink-0 text-[#9a4a1c]" aria-hidden="true" />
+                <span>
+                  {propiedad.ciudad} — Zona {propiedad.zona}
+                </span>
+              </p>
+              <p className="flex items-center gap-1.5">
+                <Calendar className="h-4 w-4 shrink-0 text-[#163832]" aria-hidden="true" />
+                <span>
+                  Publicado el{' '}
+                  <time
+                    dateTime={propiedad.fechaPublicacion}
+                    className="font-medium text-[#1c1917]"
+                  >
+                    {formatearFechaPublicacion(propiedad.fechaPublicacion)}
+                  </time>
+                </span>
+              </p>
+            </div>
+
+            <div className="mt-6">
+              <h2 className="font-serif text-xl font-semibold text-[#1c1917]">
+                Descripción completa
+              </h2>
+              <p className="mt-3 max-w-[65ch] text-base leading-relaxed whitespace-pre-line text-[#44403c]">
+                {propiedad.descripcion}
+              </p>
+            </div>
+          </section>
+
+          <div>
+            <Link
+              href="/propiedades"
+              className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-xl border border-[#78716c] bg-white px-5 py-2.5 text-sm font-semibold text-[#1c1917] transition hover:border-[#163832] hover:bg-[#f1ede4]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Volver al catálogo público</span>
+            </Link>
+          </div>
+        </article>
+
+        {/* Columna lateral fija: precios USD/Bs, detalle cambiario y agente a cargo */}
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+          <section
+            aria-label="Resumen de precio y tipo de cambio"
+            className="rounded-3xl border border-[#d6d3cd] bg-white p-6 shadow-sm"
+          >
+            <p className="text-xs font-semibold tracking-wider text-[#9a4a1c] uppercase">
+              Valor de la propiedad
+            </p>
+
+            <div className="mt-3">
+              <p className="text-xs font-medium text-[#57534e]">Precio en dólares (USD)</p>
+              <p className="mt-0.5 font-serif text-3xl font-bold text-[#163832] tabular-nums">
+                {formatearPrecioUsd(propiedad.precioUsd)}
+              </p>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-[#e7e2d9] bg-[#faf8f4] p-4">
+              <p className="text-xs font-medium text-[#57534e]">Equivalente en bolivianos (BOB)</p>
+              <p className="mt-0.5 text-2xl font-bold text-[#9a4a1c] tabular-nums">
+                {formatearPrecioBob(propiedad.precioBob)}
+              </p>
+              <div className="mt-3 flex items-start gap-2 border-t border-[#e7e2d9] pt-3 text-xs text-[#57534e]">
+                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#163832]" aria-hidden="true" />
+                <div>
+                  <p>
+                    Tipo de cambio oficial aplicado:{' '}
+                    <strong className="font-semibold text-[#1c1917] tabular-nums">
+                      1 USD = Bs {propiedad.tipoCambioAplicado.toFixed(4)}
+                    </strong>
+                  </p>
+                  <p className="mt-0.5">
+                    Referencia BCB:{' '}
+                    <time dateTime={propiedad.fechaTipoCambio}>
+                      {formatearFechaPublicacion(propiedad.fechaTipoCambio)}
+                    </time>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <dl className="mt-5 space-y-3 border-t border-[#ece7de] pt-5 text-sm">
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-[#57534e]">Categoría</dt>
+                <dd className="font-semibold text-[#1c1917]">{propiedad.categoria.nombre}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-[#57534e]">Ciudad</dt>
+                <dd className="font-semibold text-[#1c1917]">{propiedad.ciudad}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-[#57534e]">Zona</dt>
+                <dd className="font-semibold text-[#1c1917]">{propiedad.zona}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section
+            aria-label="Agente inmobiliario a cargo"
+            className="rounded-3xl border border-[#d6d3cd] bg-[#163832] p-6 text-[#f8f6f1] shadow-sm"
+          >
+            <p className="text-xs font-semibold tracking-wider text-[#f3b58c] uppercase">
+              Agente a cargo
+            </p>
+            <div className="mt-3 flex items-center gap-3.5">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white">
+                <User className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-serif text-lg font-semibold text-white">
+                  {propiedad.agente.nombreCompleto}
+                </p>
+                <p className="text-xs text-[#d6e4df]">Agente verificado · InmoAndes Bolivia</p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-[#d6e4df]">
+              Esta ficha fue revisada y aprobada por el equipo de supervisión antes de su
+              publicación en el portal.
+            </p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  );
+}
