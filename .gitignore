@@ -1,0 +1,41 @@
+# Dependencias y skills instaladas localmente (versionadas vía lockfiles)
+node_modules/
+.pnpm-store/
+.agents/
+
+# Compilación de Next.js y TypeScript
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno (se excluyen todas excepto la plantilla documentada)
+.env
+.env.*
+!.env.ejemplo
+
+# Archivos subidos en desarrollo local
+almacenamiento/imagenes/*
+!almacenamiento/imagenes/.gitkeep
+
+# Pruebas y cobertura
+coverage/
+
+# Registros y temporales
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+.cache/
+
+# Sistema operativo e IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Documentos internos de trabajo que no deben subirse al repositorio público
+prompt-maestro-portal-inmobiliario.md
