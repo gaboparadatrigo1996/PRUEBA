@@ -21,6 +21,22 @@ export async function leerCuerpoJson(solicitud: Request): Promise<unknown> {
 }
 
 /**
+ * Lee un cuerpo JSON opcional; si el cuerpo llega vacío devuelve `{}`.
+ * Si contiene texto mal formado lanza ErrorValidacion (400).
+ */
+export async function leerCuerpoJsonOpcional(solicitud: Request): Promise<unknown> {
+  const texto = await solicitud.text();
+  if (texto.trim().length === 0) {
+    return {};
+  }
+  try {
+    return JSON.parse(texto) as unknown;
+  } catch {
+    throw new ErrorValidacion('El cuerpo de la solicitud debe contener JSON válido.');
+  }
+}
+
+/**
  * Construye una respuesta HTTP exitosa con formato JSON uniforme.
  */
 export function responderExito<T>(

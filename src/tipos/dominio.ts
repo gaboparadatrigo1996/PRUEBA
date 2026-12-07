@@ -1,6 +1,5 @@
 /**
- * Tipos base compartidos del dominio inmobiliario.
- * Se ampliarán progresivamente conforme se incorporen Prisma, autenticación y propiedades.
+ * Tipos compartidos y DTOs serializables del dominio inmobiliario.
  */
 
 export type RolUsuario = 'AGENTE' | 'SUPERVISOR';
@@ -32,3 +31,103 @@ export interface RespuestaApiError {
 }
 
 export type RespuestaApi<T> = RespuestaApiExitosa<T> | RespuestaApiError;
+
+export interface CategoriaDto {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+}
+
+export interface RevisionResumenDto {
+  id: string;
+  decision: DecisionRevision;
+  observaciones: string | null;
+  creadoEn: string;
+  supervisor: {
+    id: string;
+    nombreCompleto: string;
+  };
+}
+
+export interface PropiedadPublicaDto {
+  id: string;
+  titulo: string;
+  imagenPrincipal: string | null;
+  fechaPublicacion: string;
+  ciudad: string;
+  zona: string;
+  descripcion: string;
+  precioUsd: number;
+  tipoCambioAplicado: number;
+  precioBob: number;
+  fechaTipoCambio: string;
+  categoria: {
+    id: string;
+    nombre: string;
+  };
+  agente: {
+    id: string;
+    nombreCompleto: string;
+  };
+}
+
+export interface PropiedadGestionDto {
+  id: string;
+  titulo: string;
+  imagenPrincipal: string | null;
+  fechaPublicacion: string | null;
+  ciudad: string;
+  zona: string;
+  descripcion: string;
+  precioUsd: number;
+  tipoCambioAplicado: number;
+  precioBob: number;
+  fechaTipoCambio: string;
+  estado: EstadoPropiedad;
+  creadoEn: string;
+  actualizadoEn: string;
+  categoria: {
+    id: string;
+    nombre: string;
+  };
+  agente: {
+    id: string;
+    nombreCompleto: string;
+    correo: string;
+  };
+  revisiones: RevisionResumenDto[];
+}
+
+export interface RevisionHistorialDto {
+  id: string;
+  decision: DecisionRevision;
+  observaciones: string | null;
+  creadoEn: string;
+  supervisor: {
+    id: string;
+    nombreCompleto: string;
+  };
+  propiedad: {
+    id: string;
+    titulo: string;
+    ciudad: string;
+    zona: string;
+    estado: EstadoPropiedad;
+    precioUsd: number;
+    precioBob: number;
+    fechaPublicacion: string | null;
+    categoria: {
+      id: string;
+      nombre: string;
+    };
+    agente: {
+      id: string;
+      nombreCompleto: string;
+    };
+  };
+}
+
+export interface ResultadoPaginado<T> {
+  elementos: T[];
+  paginacion: MetadatosPaginacion;
+}
