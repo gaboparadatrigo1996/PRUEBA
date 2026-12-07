@@ -101,7 +101,7 @@ export function FormularioPropiedad({
   const [subiendoImagen, setSubiendoImagen] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
-  // Si no llegó tipo de cambio pre-cargado del servidor, consulta el endpoint interno /api/tipo-cambio
+  // Si no llegó tipo de cambio pre-cargado del servidor, consulta la ruta interna /api/tipo-cambio
   useEffect(() => {
     if (tipoCambio !== null) {
       return;
@@ -256,11 +256,11 @@ export function FormularioPropiedad({
     setGuardando(true);
 
     try {
-      const endpoint =
+      const rutaApi =
         modo === 'crear' ? '/api/propiedades' : `/api/propiedades/${propiedadInicial?.id}`;
       const metodo = modo === 'crear' ? 'POST' : 'PUT';
 
-      const respuesta = await fetch(endpoint, {
+      const respuesta = await fetch(rutaApi, {
         method: metodo,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(validacion.data),

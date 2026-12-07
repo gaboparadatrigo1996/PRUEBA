@@ -60,6 +60,7 @@ export function ImagenPropiedad({
         fill
         sizes={sizes}
         priority={prioritaria}
+        fetchPriority={prioritaria ? 'high' : undefined}
         unoptimized={esArchivoLocal}
         className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       />

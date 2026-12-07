@@ -93,13 +93,13 @@ export function reiniciarCacheTipoCambio(): void {
 async function consultarApiBcbUnaVez(
   url: string,
   timeoutMs: number,
-  fetchFn: typeof fetch
+  funcionFetch: typeof fetch
 ): Promise<ResultadoTipoCambioOficial> {
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), timeoutMs);
 
   try {
-    const respuesta = await fetchFn(url, {
+    const respuesta = await funcionFetch(url, {
       method: 'GET',
       headers: {
         Accept: 'application/json',

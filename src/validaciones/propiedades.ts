@@ -5,7 +5,7 @@ const REGEX_RUTA_ARCHIVO_LOCAL =
 
 /**
  * Valida la imagen principal: opcional; si se envía, debe ser una URL HTTPS válida
- * o una ruta segura generada por nuestro endpoint `/api/archivos/subir`.
+ * o una ruta segura generada por nuestra ruta `/api/archivos/subir`.
  */
 export const esquemaImagenPrincipal = z
   .string()

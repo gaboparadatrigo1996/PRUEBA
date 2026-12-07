@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { validarEntorno } from '@/configuracion/entorno';
+import { formatearUbicacion } from '@/librerias/formato';
 import { esquemaIngreso } from '@/validaciones/autenticacion';
 import { esquemaIdUuid, esquemaNombreArchivoSeguro } from '@/validaciones/comunes';
 import { esquemaCrearPropiedad } from '@/validaciones/propiedades';
@@ -21,7 +22,7 @@ describe('Validaciones Zod compartidas', () => {
   it('normaliza correo y rechaza formatos inválidos en esquemaIngreso', () => {
     const ok = esquemaIngreso.safeParse({
       correo: '  AGENTE.Carlos@Inmobiliaria.BO ',
-      contrasena: 'PasswordValida123!',
+      contrasena: 'ClaveValida123!',
     });
     expect(ok.success).toBe(true);
     if (ok.success) {
@@ -102,6 +103,15 @@ describe('Validaciones Zod compartidas', () => {
   it('valida variables de entorno con mensajes en español', () => {
     expect(() => validarEntorno({ SECRETO_SESION: 'corto' })).toThrow(
       /DATABASE_URL es obligatoria/
+    );
+  });
+
+  it('formatea ciudad y zona sin duplicar prefijos como Zona o Barrio', () => {
+    expect(formatearUbicacion('La Paz', 'Calacoto')).toBe('La Paz — Zona Calacoto');
+    expect(formatearUbicacion('Sucre', 'Zona Central')).toBe('Sucre — Zona Central');
+    expect(formatearUbicacion('Tarija', 'Barrio Las Panosas')).toBe('Tarija — Barrio Las Panosas');
+    expect(formatearUbicacion('Santa Cruz', '  Equipetrol Norte  ')).toBe(
+      'Santa Cruz — Zona Equipetrol Norte'
     );
   });
 });

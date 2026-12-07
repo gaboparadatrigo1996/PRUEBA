@@ -39,3 +39,20 @@ export function formatearFechaPublicacion(fecha: Date | string): string {
   }
   return formateadorFechaCorta.format(instancia);
 }
+
+const PREFIJOS_ZONA_EXPLICITOS = /^(zona|barrio|urbanizaci[oó]n|sector|av\.?|avenida|distrito)\b/i;
+
+/**
+ * Formatea ciudad y zona evitando duplicaciones como "Sucre — Zona Zona Central".
+ */
+export function formatearUbicacion(ciudad: string, zona: string): string {
+  const ciudadLimpia = ciudad.trim();
+  const zonaLimpia = zona.trim();
+  if (!zonaLimpia) {
+    return ciudadLimpia;
+  }
+  if (PREFIJOS_ZONA_EXPLICITOS.test(zonaLimpia)) {
+    return `${ciudadLimpia} — ${zonaLimpia}`;
+  }
+  return `${ciudadLimpia} — Zona ${zonaLimpia}`;
+}

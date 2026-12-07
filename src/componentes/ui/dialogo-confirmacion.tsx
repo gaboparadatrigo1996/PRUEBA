@@ -66,9 +66,9 @@ export function DialogoConfirmacion({
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 id={idTitulo} className="font-serif text-xl font-semibold text-[#1c1917]">
+            <h2 id={idTitulo} className="font-serif text-xl font-semibold text-[#1c1917]">
               {titulo}
-            </h1>
+            </h2>
             <p id={idDescripcion} className="mt-2 text-sm leading-relaxed text-[#57534e]">
               {descripcion}
             </p>
