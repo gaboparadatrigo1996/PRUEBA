@@ -1,8 +1,24 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 
-import { ErrorAplicacion, type DetallesErrorValidacion } from '@/librerias/errores';
+import {
+  ErrorAplicacion,
+  ErrorValidacion,
+  type DetallesErrorValidacion,
+} from '@/librerias/errores';
 import type { RespuestaApiError, RespuestaApiExitosa } from '@/tipos/dominio';
+
+/**
+ * Lee y analiza el cuerpo JSON de una petición HTTP, devolviendo un ErrorValidacion (400)
+ * si el cuerpo está vacío o mal formado.
+ */
+export async function leerCuerpoJson(solicitud: Request): Promise<unknown> {
+  try {
+    return await solicitud.json();
+  } catch {
+    throw new ErrorValidacion('El cuerpo de la solicitud debe contener JSON válido.');
+  }
+}
 
 /**
  * Construye una respuesta HTTP exitosa con formato JSON uniforme.
