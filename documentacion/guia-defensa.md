@@ -38,10 +38,10 @@ Resumen ejecutivo de preguntas frecuentes de un tribunal técnico y respuestas c
 
 - Es un requisito explícito del negocio (`RF-08`): los roles `AGENTE` y `SUPERVISOR` son cuentas internas autorizadas. No existe ninguna ruta `/registro` ni endpoint `/api/autenticacion/registrar`; los usuarios de prueba se crean mediante la semilla idempotente (`prisma/semilla.ts`).
 
-### ¿Cómo se garantiza que la subida de imágenes es segura?
+### ¿Cómo se garantiza que la subida de imágenes es segura y persistente en producción?
 
-- `src/servicios/servicio-almacenamiento.ts` inspecciona los **bytes mágicos reales** del archivo en servidor (JPEG `FF D8 FF`, PNG `89 50 4E 47`, WebP `RIFF...WEBP`), rechazando archivos renombrados y bloqueando SVG (vector común de XSS).
-- Limita el tamaño máximo a 5 MB, genera nombres aleatorios con `randomUUID()` y sirve las imágenes mediante `GET /api/archivos/[nombre]` validando nombre seguro con Zod (`esquemaNombreArchivoSeguro`) y enviando `X-Content-Type-Options: nosniff`.
+- `src/servicios/servicio-almacenamiento.ts` inspecciona los **bytes mágicos reales** del archivo en servidor (JPEG `FF D8 FF`, PNG `89 50 4E 47`, WebP `RIFF...WEBP`), rechazando archivos renombrados y bloqueando SVG (vector común de XSS), limita el tamaño máximo a 5 MB y renombra con `randomUUID()`.
+- Gracias al patrón adaptador definido desde el diseño inicial, en desarrollo local persiste en `DIRECTORIO_SUBIDAS` (servido por `GET /api/archivos/[nombre]` con `X-Content-Type-Options: nosniff` y validación anti-_Path Traversal_) y en producción sobre **Vercel** (cuando existe `BLOB_READ_WRITE_TOKEN`) persiste en **Vercel Blob** (CDN HTTPS) y elimina el objeto automáticamente si se borra la propiedad.
 
 ---
 

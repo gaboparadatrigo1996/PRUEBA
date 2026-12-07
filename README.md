@@ -2,6 +2,8 @@
 
 Aplicación web **Full Stack** para el registro, revisión editorial y publicación de propiedades inmobiliarias en Bolivia, con flujo formal de aprobación entre **Agentes** y **Supervisores** y conversión automática de precios **USD → BOB** utilizando el tipo de cambio oficial del Banco Central de Bolivia (**BCB**) consumido exclusivamente desde el servidor.
 
+> **Aplicación en producción (HTTPS):** [https://inmoandes-bolivia.vercel.app](https://inmoandes-bolivia.vercel.app)  
+> **Repositorio público (GitHub):** [https://github.com/gaboparadatrigo1996/PRUEBA](https://github.com/gaboparadatrigo1996/PRUEBA)  
 > **Guía de instalación y despliegue:** consulta [`INSTALL.md`](./INSTALL.md).  
 > **Documentación técnica adicional:** [Decisiones de arquitectura](./documentacion/decisiones-arquitectura.md) · [Diagrama ER](./documentacion/diagrama-er.md) · [Auditoría de seguridad](./documentacion/auditoria-seguridad-calidad.md) · [Matriz de trazabilidad](./documentacion/trazabilidad-requisitos.md) · [Guía de defensa](./documentacion/guia-defensa.md).
 
@@ -76,16 +78,16 @@ Al ejecutar `pnpm semilla` (idempotente) se cargan **3 usuarios**, **6 categorí
 
 ## Stack técnico y justificación de decisiones
 
-| Capa                         | Tecnología elegida                                                        | Justificación técnica                                                                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Framework y Backend**      | **Next.js 15 (App Router, Route Handlers)** + React 19 + TypeScript 5     | Arquitectura Full Stack cohesiva en TypeScript estricto (`strict: true`); comparte esquemas Zod, tipos y utilidades entre servidor y cliente manteniendo API REST clara.    |
-| **Base de datos y ORM**      | **PostgreSQL 16** + **Prisma ORM 6**                                      | Esquema declarativo en español (`@map`/`@@map` a `snake_case`), migraciones SQL versionadas (`prisma migrate deploy`), transacciones atómicas y tipo monetario `Decimal`.   |
-| **Autenticación y sesiones** | **JWT HS256 (`jose`) en cookie `HttpOnly`** + **`bcryptjs`** (costo 12)   | `jose` usa Web Crypto estándar compatible con `middleware.ts` y Node.js; `bcryptjs` evita compilaciones nativas C++ (`node-gyp`) garantizando instalación limpia portable.  |
-| **Validación**               | **Zod 4**                                                                 | Fuente única de verdad para formularios del cliente, entradas HTTP (`body`, `params`, `query`), variables de entorno al arranque y respuesta JSON de la API externa BCB.    |
-| **Estilos e interfaz**       | **Tailwind CSS 4** + componentes propios + **Modern Web Guidance**        | Sistema de diseño editorial propio (paleta travertino, esmeralda `#163832` y terracota `#9a4a1c`, tipografía _Fraunces_ + _Plus Jakarta Sans_) con accesibilidad WCAG AA.   |
-| **Almacenamiento de imagen** | **Dual: URL HTTPS o archivo en disco/volumen** (`/api/archivos/[nombre]`) | Evita dependencias externas obligatorias; en Railway monta un volumen persistente en `DIRECTORIO_SUBIDAS`. Encapsulado en `servicio-almacenamiento.ts` para migrar a S3/R2. |
-| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                   | Suite rápida de 22 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                     |
-| **Despliegue**               | **Railway** (Next.js + PostgreSQL gestionado + Volumen persistente)       | Provee HTTPS automático (cookie `Secure`), base gestionada y volumen persistente para imágenes subidas en un solo entorno coherente con Docker local.                       |
+| Capa                         | Tecnología elegida                                                      | Justificación técnica                                                                                                                                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Framework y Backend**      | **Next.js 15 (App Router, Route Handlers)** + React 19 + TypeScript 5   | Arquitectura Full Stack cohesiva en TypeScript estricto (`strict: true`); comparte esquemas Zod, tipos y utilidades entre servidor y cliente manteniendo API REST clara.                              |
+| **Base de datos y ORM**      | **PostgreSQL 16** + **Prisma ORM 6**                                    | Esquema declarativo en español (`@map`/`@@map` a `snake_case`), migraciones SQL versionadas (`prisma migrate deploy`), transacciones atómicas y tipo monetario `Decimal`.                             |
+| **Autenticación y sesiones** | **JWT HS256 (`jose`) en cookie `HttpOnly`** + **`bcryptjs`** (costo 12) | `jose` usa Web Crypto estándar compatible con `middleware.ts` y Node.js; `bcryptjs` evita compilaciones nativas C++ (`node-gyp`) garantizando instalación limpia portable.                            |
+| **Validación**               | **Zod 4**                                                               | Fuente única de verdad para formularios del cliente, entradas HTTP (`body`, `params`, `query`), variables de entorno al arranque y respuesta JSON de la API externa BCB.                              |
+| **Estilos e interfaz**       | **Tailwind CSS 4** + componentes propios + **Modern Web Guidance**      | Sistema de diseño editorial propio (paleta travertino, esmeralda `#163832` y terracota `#9a4a1c`, tipografía _Fraunces_ + _Plus Jakarta Sans_) con accesibilidad WCAG AA.                             |
+| **Almacenamiento de imagen** | **Dual: URL HTTPS o subida validada (disco local / Vercel Blob)**       | Encapsulado en `servicio-almacenamiento.ts` con validación de _magic bytes_. En local persiste en `DIRECTORIO_SUBIDAS` (`/api/archivos/[nombre]`); en producción usa **Vercel Blob** (CDN HTTPS).     |
+| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 22 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
+| **Despliegue**               | **Vercel** + **Neon PostgreSQL** + **Vercel Blob**                      | Despliegue continuo desde GitHub con HTTPS automático (`Secure` cookies), PostgreSQL 16 gestionado en Neon (migraciones y semilla inicial vía `vercel.json`) y almacenamiento de objetos persistente. |
 
 ---
 
@@ -233,7 +235,7 @@ Durante el desarrollo se utilizó un flujo asistido por IA de forma transparente
 
 ## Qué mejorarías con más tiempo
 
-1. **Galería múltiple de fotografías y optimización en almacenamiento de objetos (S3 / Cloudflare R2):** permitir varias imágenes ordenables por propiedad y migrar el adaptador `servicio-almacenamiento.ts` a almacenamiento de objetos con CDN y generación automática de miniaturas WebP/AVIF.
+1. **Galería múltiple de fotografías y procesamiento automático de imágenes:** permitir varias imágenes ordenables por propiedad sobre Vercel Blob con generación automática de recortes y variantes optimizadas.
 2. **Almacenamiento distribuido para el límite de intentos y caché:** mover `limite-intentos.ts` y la caché breve de tipo de cambio de memoria del proceso a Redis para soportar múltiples réplicas horizontales.
 3. **Notificaciones por correo electrónico y auditoría extendida:** notificar automáticamente al agente cuando una propiedad es aprobada o devuelta con observaciones, y registrar cambios de precios o ediciones por campo.
 4. **Revocación inmediata de sesiones y gestión administrativa de usuarios:** incorporar un listado de revocación de tokens o sesiones persistidas en PostgreSQL/Redis junto a un módulo de administración para crear/desactivar agentes y supervisores desde interfaz.

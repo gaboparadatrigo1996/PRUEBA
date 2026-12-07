@@ -15,8 +15,8 @@ Este documento registra las decisiones técnicas iniciales tomadas en la **Fase 
 | Autenticación                  | **JWT firmado (`jose`) en cookie `HttpOnly` + hash `bcryptjs`**                                                                             | Sesiones en BD, `argon2`             | Aprobada |
 | Validación                     | **Zod** compartido entre frontend y backend                                                                                                 | Validación manual / Yup              | Aprobada |
 | Estilos e interfaz             | **Tailwind CSS + componentes propios estilo shadcn/ui (Radix) + `modern-web-guidance`**                                                     | MUI, Chakra UI                       | Aprobada |
-| Almacenamiento de imágenes     | **Soporte dual: URL externa validada + archivo en volumen persistente servido por `/api/archivos/[nombre]`**                                | S3 / Cloudinary / Base64 en BD       | Aprobada |
-| Despliegue                     | **Railway** (Next.js + PostgreSQL gestionado + volumen persistente)                                                                         | Vercel + Neon, GCP                   | Aprobada |
+| Almacenamiento de imágenes     | **Soporte dual: URL externa validada + archivo (disco local en desarrollo / Vercel Blob en producción)**                                    | S3 / Cloudinary / Base64 en BD       | Aprobada |
+| Despliegue                     | **Vercel + Neon PostgreSQL + Vercel Blob** _(actualizado en Fase 11 tras expiración de prueba gratuita de Railway)_                         | Railway, Render, GCP                 | Aprobada |
 | Resiliencia tipo de cambio     | **Reintento breve + respaldo con último valor oficial en BD (conservando fecha real); error 503 si no hay histórico**                       | Rechazo estricto 503                 | Aprobada |
 | Recálculo al editar precio USD | **Consultar nuevamente tipo de cambio oficial vigente en servidor y actualizar `tipo_cambio_aplicado`, `precio_bob` y `fecha_tipo_cambio`** | Conservar tipo de cambio de creación | Aprobada |
 
