@@ -154,7 +154,7 @@ export async function crearPropiedadDeAgente(
 ): Promise<PropiedadGestionDto> {
   await exigirCategoriaExistente(datos.categoriaId);
 
-  const tipoCambio = await obtenerTipoCambioOficial();
+  const tipoCambio = await obtenerTipoCambioOficial({ forzarConsulta: true });
   const precioUsdDecimal = new Prisma.Decimal(datos.precioUsd.toFixed(2));
   const precioBobDecimal = calcularPrecioBolivianos(precioUsdDecimal, tipoCambio.valorVenta);
 
@@ -193,7 +193,7 @@ export async function actualizarPropiedadDeAgente(
 
   // Decisión aprobada: al modificar el precio en USD se consulta el tipo de cambio oficial vigente
   if (precioCambio) {
-    const tipoCambioVigente = await obtenerTipoCambioOficial();
+    const tipoCambioVigente = await obtenerTipoCambioOficial({ forzarConsulta: true });
     tipoCambioAplicado = tipoCambioVigente.valorVenta;
     precioBob = calcularPrecioBolivianos(nuevoPrecioUsd, tipoCambioAplicado);
     fechaTipoCambio = tipoCambioVigente.fechaReferencia;
