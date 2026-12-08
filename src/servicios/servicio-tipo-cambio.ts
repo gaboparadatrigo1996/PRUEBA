@@ -47,6 +47,7 @@ const ESPERA_REINTENTO_MS = 350;
 const INTERVALO_PERSISTENCIA_MS = 60 * 60 * 1000; // 1 hora si valor y fecha no cambian
 
 let cacheEnMemoria: { resultado: ResultadoTipoCambioOficial; expiraEnMs: number } | null = null;
+let consultaEnVuelo: Promise<ResultadoTipoCambioOficial> | null = null;
 
 function asegurarEntornoServidor(): void {
   if (typeof window !== 'undefined') {
@@ -63,13 +64,17 @@ function esperar(milisegundos: number): Promise<void> {
 }
 
 function interpretarFechaOficial(fechaIsoCorta: string, actualizadoIso?: string | null): Date {
+  const fechaVigencia = new Date(`${fechaIsoCorta}T12:00:00.000Z`);
+  if (!Number.isNaN(fechaVigencia.getTime())) {
+    return fechaVigencia;
+  }
   if (actualizadoIso) {
     const fechaActualizado = new Date(actualizadoIso);
     if (!Number.isNaN(fechaActualizado.getTime())) {
       return fechaActualizado;
     }
   }
-  return new Date(`${fechaIsoCorta}T12:00:00.000Z`);
+  return new Date();
 }
 
 /**
@@ -88,6 +93,7 @@ export function calcularPrecioBolivianos(
  */
 export function reiniciarCacheTipoCambio(): void {
   cacheEnMemoria = null;
+  consultaEnVuelo = null;
 }
 
 async function consultarApiBcbUnaVez(
@@ -181,16 +187,9 @@ async function persistirCotizacionSiCorresponde(
  *   guardado en PostgreSQL conservando su fecha real y devolviendo un aviso informativo.
  * - Si tampoco existe respaldo histórico en BD, lanza `ErrorServicioExterno` (HTTP 503).
  */
-export async function obtenerTipoCambioOficial(
-  opciones: OpcionesConsultaTipoCambio = {}
+async function resolverTipoCambioSinCache(
+  opciones: OpcionesConsultaTipoCambio
 ): Promise<ResultadoTipoCambioOficial> {
-  asegurarEntornoServidor();
-
-  const usarCache = !opciones.forzarConsulta && !opciones.omitirCache;
-  if (usarCache && cacheEnMemoria && Date.now() < cacheEnMemoria.expiraEnMs) {
-    return cacheEnMemoria.resultado;
-  }
-
   const entorno = obtenerEntorno();
   const urlObjetivo = opciones.urlPersonalizada ?? entorno.URL_API_TIPO_CAMBIO;
   const timeoutMs = opciones.timeoutMsPersonalizado ?? entorno.TIMEOUT_API_TIPO_CAMBIO_MS;
@@ -247,6 +246,47 @@ export async function obtenerTipoCambioOficial(
   throw new ErrorServicioExterno(
     'No se pudo obtener el tipo de cambio oficial del BCB en este momento y no existe una cotización previa registrada. Intenta nuevamente en unos minutos.'
   );
+}
+
+export async function obtenerTipoCambioOficial(
+  opciones: OpcionesConsultaTipoCambio = {}
+): Promise<ResultadoTipoCambioOficial> {
+  asegurarEntornoServidor();
+
+  const usarCache = !opciones.forzarConsulta && !opciones.omitirCache;
+  if (usarCache && cacheEnMemoria && Date.now() < cacheEnMemoria.expiraEnMs) {
+    return cacheEnMemoria.resultado;
+  }
+
+  const esConsultaEstandar =
+    usarCache &&
+    !opciones.fetchPersonalizado &&
+    !opciones.urlPersonalizada &&
+    !opciones.timeoutMsPersonalizado &&
+    !opciones.obtenerRespaldoPersonalizado;
+
+  if (esConsultaEstandar) {
+    if (!consultaEnVuelo) {
+      consultaEnVuelo = resolverTipoCambioSinCache(opciones).finally(() => {
+        consultaEnVuelo = null;
+      });
+    }
+    return consultaEnVuelo;
+  }
+
+  return resolverTipoCambioSinCache(opciones);
+}
+
+/**
+ * Obtiene el tipo de cambio oficial vigente sin interrumpir la carga si tanto la API
+ * externa como el respaldo histórico estuvieran temporalmente indisponibles.
+ */
+export async function obtenerTipoCambioOficialOpcional(): Promise<ResultadoTipoCambioOficial | null> {
+  try {
+    return await obtenerTipoCambioOficial();
+  } catch {
+    return null;
+  }
 }
 
 /**

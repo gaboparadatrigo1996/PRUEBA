@@ -12,6 +12,11 @@ import {
   type HistorialRevisionBd,
 } from '@/repositorios/repositorio-revisiones';
 import { mapearPropiedadGestion } from '@/servicios/servicio-propiedades';
+import {
+  calcularPrecioBolivianos,
+  obtenerTipoCambioOficialOpcional,
+  type ResultadoTipoCambioOficial,
+} from '@/servicios/servicio-tipo-cambio';
 import type { PropiedadGestionDto, ResultadoPaginado, RevisionHistorialDto } from '@/tipos/dominio';
 import type {
   DatosAprobarPropiedad,
@@ -19,7 +24,19 @@ import type {
   FiltrosRevisiones,
 } from '@/validaciones/revisiones';
 
-function mapearHistorialRevision(registro: HistorialRevisionBd): RevisionHistorialDto {
+function mapearHistorialRevision(
+  registro: HistorialRevisionBd,
+  tipoCambioVigente?: ResultadoTipoCambioOficial | null
+): RevisionHistorialDto {
+  const precioBob = tipoCambioVigente
+    ? Number(
+        calcularPrecioBolivianos(
+          registro.propiedad.precioUsd,
+          tipoCambioVigente.valorVenta
+        ).toFixed(2)
+      )
+    : Number(registro.propiedad.precioBob.toFixed(2));
+
   return {
     id: registro.id,
     decision: registro.decision,
@@ -33,7 +50,7 @@ function mapearHistorialRevision(registro: HistorialRevisionBd): RevisionHistori
       zona: registro.propiedad.zona,
       estado: registro.propiedad.estado,
       precioUsd: Number(registro.propiedad.precioUsd.toFixed(2)),
-      precioBob: Number(registro.propiedad.precioBob.toFixed(2)),
+      precioBob,
       fechaPublicacion: registro.propiedad.fechaPublicacion
         ? registro.propiedad.fechaPublicacion.toISOString()
         : null,
@@ -47,9 +64,12 @@ export async function obtenerPropiedadesPendientesRevision(
   pagina: number,
   limite: number
 ): Promise<ResultadoPaginado<PropiedadGestionDto>> {
-  const { registros, total } = await listarPropiedadesPendientesRevisionBd(pagina, limite);
+  const [{ registros, total }, tipoCambioVigente] = await Promise.all([
+    listarPropiedadesPendientesRevisionBd(pagina, limite),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   return {
-    elementos: registros.map(mapearPropiedadGestion),
+    elementos: registros.map((registro) => mapearPropiedadGestion(registro, tipoCambioVigente)),
     paginacion: {
       pagina,
       limite,
@@ -62,9 +82,12 @@ export async function obtenerPropiedadesPendientesRevision(
 export async function obtenerHistorialRevisiones(
   filtros: FiltrosRevisiones
 ): Promise<ResultadoPaginado<RevisionHistorialDto>> {
-  const { registros, total } = await listarHistorialRevisionesBd(filtros);
+  const [{ registros, total }, tipoCambioVigente] = await Promise.all([
+    listarHistorialRevisionesBd(filtros),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   return {
-    elementos: registros.map(mapearHistorialRevision),
+    elementos: registros.map((registro) => mapearHistorialRevision(registro, tipoCambioVigente)),
     paginacion: {
       pagina: filtros.pagina,
       limite: filtros.limite,
@@ -77,22 +100,29 @@ export async function obtenerHistorialRevisiones(
 export async function obtenerDetallePropiedadParaSupervisor(
   propiedadId: string
 ): Promise<PropiedadGestionDto> {
-  const propiedad = await buscarPropiedadPorIdBd(propiedadId);
+  const [propiedad, tipoCambioVigente] = await Promise.all([
+    buscarPropiedadPorIdBd(propiedadId),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   if (!propiedad) {
     throw new ErrorNoEncontrado('La propiedad solicitada no existe.');
   }
-  return mapearPropiedadGestion(propiedad);
+  return mapearPropiedadGestion(propiedad, tipoCambioVigente);
 }
 
 /**
  * Aprueba una propiedad EN_REVISION, registra la revisión y asigna `fecha_publicacion` en servidor.
+ * Actualiza el equivalente en bolivianos con el tipo de cambio oficial vigente del momento.
  */
 export async function aprobarPropiedadPorSupervisor(
   propiedadId: string,
   supervisorId: string,
   datos: DatosAprobarPropiedad
 ): Promise<PropiedadGestionDto> {
-  const propiedad = await buscarPropiedadPorIdBd(propiedadId);
+  const [propiedad, tipoCambioVigente] = await Promise.all([
+    buscarPropiedadPorIdBd(propiedadId),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   if (!propiedad) {
     throw new ErrorNoEncontrado('La propiedad solicitada no existe.');
   }
@@ -104,9 +134,18 @@ export async function aprobarPropiedadPorSupervisor(
     supervisorId,
     observaciones: datos.observaciones,
     fechaPublicacion: new Date(),
+    ...(tipoCambioVigente
+      ? {
+          actualizacionTipoCambio: {
+            tipoCambioAplicado: tipoCambioVigente.valorVenta,
+            precioBob: calcularPrecioBolivianos(propiedad.precioUsd, tipoCambioVigente.valorVenta),
+            fechaTipoCambio: tipoCambioVigente.fechaReferencia,
+          },
+        }
+      : {}),
   });
 
-  return mapearPropiedadGestion(aprobada);
+  return mapearPropiedadGestion(aprobada, tipoCambioVigente);
 }
 
 /**

@@ -20,6 +20,8 @@ import { eliminarImagenLocalSiAplica } from '@/servicios/servicio-almacenamiento
 import {
   calcularPrecioBolivianos,
   obtenerTipoCambioOficial,
+  obtenerTipoCambioOficialOpcional,
+  type ResultadoTipoCambioOficial,
 } from '@/servicios/servicio-tipo-cambio';
 import type {
   MetadatosPaginacion,
@@ -43,7 +45,43 @@ function construirPaginacion(pagina: number, limite: number, total: number): Met
   };
 }
 
-export function mapearPropiedadPublica(registro: PropiedadPublicaBd): PropiedadPublicaDto {
+function resolverMontosEnBolivianos(
+  registro: {
+    precioUsd: Prisma.Decimal;
+    tipoCambioAplicado: Prisma.Decimal;
+    precioBob: Prisma.Decimal;
+    fechaTipoCambio: Date;
+  },
+  tipoCambioVigente?: ResultadoTipoCambioOficial | null
+): {
+  tipoCambioAplicado: number;
+  precioBob: number;
+  fechaTipoCambio: string;
+} {
+  if (tipoCambioVigente) {
+    const precioBobVigente = calcularPrecioBolivianos(
+      registro.precioUsd,
+      tipoCambioVigente.valorVenta
+    );
+    return {
+      tipoCambioAplicado: Number(tipoCambioVigente.valorVenta.toFixed(4)),
+      precioBob: Number(precioBobVigente.toFixed(2)),
+      fechaTipoCambio: tipoCambioVigente.fechaReferencia.toISOString(),
+    };
+  }
+
+  return {
+    tipoCambioAplicado: Number(registro.tipoCambioAplicado.toFixed(4)),
+    precioBob: Number(registro.precioBob.toFixed(2)),
+    fechaTipoCambio: registro.fechaTipoCambio.toISOString(),
+  };
+}
+
+export function mapearPropiedadPublica(
+  registro: PropiedadPublicaBd,
+  tipoCambioVigente?: ResultadoTipoCambioOficial | null
+): PropiedadPublicaDto {
+  const conversion = resolverMontosEnBolivianos(registro, tipoCambioVigente);
   return {
     id: registro.id,
     titulo: registro.titulo,
@@ -54,15 +92,19 @@ export function mapearPropiedadPublica(registro: PropiedadPublicaBd): PropiedadP
     zona: registro.zona,
     descripcion: registro.descripcion,
     precioUsd: Number(registro.precioUsd.toFixed(2)),
-    tipoCambioAplicado: Number(registro.tipoCambioAplicado.toFixed(4)),
-    precioBob: Number(registro.precioBob.toFixed(2)),
-    fechaTipoCambio: registro.fechaTipoCambio.toISOString(),
+    tipoCambioAplicado: conversion.tipoCambioAplicado,
+    precioBob: conversion.precioBob,
+    fechaTipoCambio: conversion.fechaTipoCambio,
     categoria: registro.categoria,
     agente: registro.agente,
   };
 }
 
-export function mapearPropiedadGestion(registro: PropiedadGestionBd): PropiedadGestionDto {
+export function mapearPropiedadGestion(
+  registro: PropiedadGestionBd,
+  tipoCambioVigente?: ResultadoTipoCambioOficial | null
+): PropiedadGestionDto {
+  const conversion = resolverMontosEnBolivianos(registro, tipoCambioVigente);
   return {
     id: registro.id,
     titulo: registro.titulo,
@@ -73,9 +115,9 @@ export function mapearPropiedadGestion(registro: PropiedadGestionBd): PropiedadG
     zona: registro.zona,
     descripcion: registro.descripcion,
     precioUsd: Number(registro.precioUsd.toFixed(2)),
-    tipoCambioAplicado: Number(registro.tipoCambioAplicado.toFixed(4)),
-    precioBob: Number(registro.precioBob.toFixed(2)),
-    fechaTipoCambio: registro.fechaTipoCambio.toISOString(),
+    tipoCambioAplicado: conversion.tipoCambioAplicado,
+    precioBob: conversion.precioBob,
+    fechaTipoCambio: conversion.fechaTipoCambio,
     estado: registro.estado,
     creadoEn: registro.creadoEn.toISOString(),
     actualizadoEn: registro.actualizadoEn.toISOString(),
@@ -117,28 +159,37 @@ async function exigirCategoriaExistente(categoriaId: string): Promise<void> {
 export async function obtenerPropiedadesPublicas(
   filtros: FiltrosPropiedadesPublicas
 ): Promise<ResultadoPaginado<PropiedadPublicaDto>> {
-  const { registros, total } = await listarPropiedadesPublicasBd(filtros);
+  const [{ registros, total }, tipoCambioVigente] = await Promise.all([
+    listarPropiedadesPublicasBd(filtros),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   return {
-    elementos: registros.map(mapearPropiedadPublica),
+    elementos: registros.map((registro) => mapearPropiedadPublica(registro, tipoCambioVigente)),
     paginacion: construirPaginacion(filtros.pagina, filtros.limite, total),
   };
 }
 
 export async function obtenerDetallePropiedadPublica(id: string): Promise<PropiedadPublicaDto> {
-  const propiedad = await buscarPropiedadPublicaPorIdBd(id);
+  const [propiedad, tipoCambioVigente] = await Promise.all([
+    buscarPropiedadPublicaPorIdBd(id),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   if (!propiedad) {
     throw new ErrorNoEncontrado('La propiedad solicitada no está disponible.');
   }
-  return mapearPropiedadPublica(propiedad);
+  return mapearPropiedadPublica(propiedad, tipoCambioVigente);
 }
 
 export async function obtenerPropiedadesDelAgente(
   agenteId: string,
   filtros: FiltrosPropiedadesAgente
 ): Promise<ResultadoPaginado<PropiedadGestionDto>> {
-  const { registros, total } = await listarPropiedadesDeAgenteBd(agenteId, filtros);
+  const [{ registros, total }, tipoCambioVigente] = await Promise.all([
+    listarPropiedadesDeAgenteBd(agenteId, filtros),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
   return {
-    elementos: registros.map(mapearPropiedadGestion),
+    elementos: registros.map((registro) => mapearPropiedadGestion(registro, tipoCambioVigente)),
     paginacion: construirPaginacion(filtros.pagina, filtros.limite, total),
   };
 }
@@ -147,8 +198,11 @@ export async function obtenerDetallePropiedadDelAgente(
   propiedadId: string,
   agenteId: string
 ): Promise<PropiedadGestionDto> {
-  const propiedad = await exigirPropiedadPropiaDelAgente(propiedadId, agenteId);
-  return mapearPropiedadGestion(propiedad);
+  const [propiedad, tipoCambioVigente] = await Promise.all([
+    exigirPropiedadPropiaDelAgente(propiedadId, agenteId),
+    obtenerTipoCambioOficialOpcional(),
+  ]);
+  return mapearPropiedadGestion(propiedad, tipoCambioVigente);
 }
 
 export async function crearPropiedadDeAgente(
@@ -199,9 +253,12 @@ export async function actualizarPropiedadDeAgente(
   let precioBob = propiedadActual.precioBob;
   let fechaTipoCambio = propiedadActual.fechaTipoCambio;
 
-  // Decisión aprobada: al modificar el precio en USD se consulta el tipo de cambio oficial vigente
-  if (precioCambio) {
-    const tipoCambioVigente = await obtenerTipoCambioOficial({ forzarConsulta: true });
+  // Al editar, actualiza siempre con el tipo de cambio oficial vigente (obligatorio si cambió el precio USD)
+  const tipoCambioVigente = precioCambio
+    ? await obtenerTipoCambioOficial({ forzarConsulta: true })
+    : await obtenerTipoCambioOficialOpcional();
+
+  if (tipoCambioVigente) {
     tipoCambioAplicado = tipoCambioVigente.valorVenta;
     precioBob = calcularPrecioBolivianos(nuevoPrecioUsd, tipoCambioAplicado);
     fechaTipoCambio = tipoCambioVigente.fechaReferencia;

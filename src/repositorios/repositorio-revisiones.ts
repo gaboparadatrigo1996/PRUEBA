@@ -102,6 +102,11 @@ export async function aprobarPropiedadTransaccionalBd(datos: {
   supervisorId: string;
   observaciones: string | null;
   fechaPublicacion: Date;
+  actualizacionTipoCambio?: {
+    tipoCambioAplicado: Prisma.Decimal;
+    precioBob: Prisma.Decimal;
+    fechaTipoCambio: Date;
+  };
 }): Promise<PropiedadGestionBd> {
   return clientePrisma.$transaction(async (tx) => {
     await tx.revision.create({
@@ -118,6 +123,13 @@ export async function aprobarPropiedadTransaccionalBd(datos: {
       data: {
         estado: EstadoPropiedad.APROBADA,
         fechaPublicacion: datos.fechaPublicacion,
+        ...(datos.actualizacionTipoCambio
+          ? {
+              tipoCambioAplicado: datos.actualizacionTipoCambio.tipoCambioAplicado,
+              precioBob: datos.actualizacionTipoCambio.precioBob,
+              fechaTipoCambio: datos.actualizacionTipoCambio.fechaTipoCambio,
+            }
+          : {}),
       },
       select: seleccionPropiedadGestion,
     });

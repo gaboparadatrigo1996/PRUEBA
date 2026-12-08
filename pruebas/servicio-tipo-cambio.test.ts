@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reiniciarCacheEntorno } from '@/configuracion/entorno';
 import { ErrorServicioExterno } from '@/librerias/errores';
+import { mapearPropiedadPublica } from '@/servicios/servicio-propiedades';
 import {
   calcularPrecioBolivianos,
   obtenerTipoCambioOficial,
@@ -146,5 +147,48 @@ describe('Servicio de tipo de cambio oficial (servidor)', () => {
         obtenerRespaldoPersonalizado: async () => null,
       })
     ).rejects.toBeInstanceOf(ErrorServicioExterno);
+  });
+
+  it('recalcula precioBob y fechaTipoCambio al vuelo con el TC oficial vigente y respeta respaldo si falta', () => {
+    const registroHistorico = {
+      id: '40000000-0000-4000-8000-000000000099',
+      titulo: 'Terreno en Alto Irpavi',
+      imagenPrincipal: null,
+      imagenes: [],
+      fechaPublicacion: new Date('2026-12-07T22:01:00.000Z'),
+      ciudad: 'La Paz',
+      zona: 'Irpavi',
+      descripcion: 'Terreno amplio con servicios básicos completos y documentación al día.',
+      precioUsd: new Prisma.Decimal('20000.00'),
+      tipoCambioAplicado: new Prisma.Decimal('12.0900'),
+      precioBob: new Prisma.Decimal('241800.00'),
+      fechaTipoCambio: new Date('2026-12-07T12:00:00.000Z'),
+      categoria: { id: '20000000-0000-4000-8000-000000000003', nombre: 'Terreno' },
+      agente: {
+        id: '10000000-0000-4000-8000-000000000002',
+        nombreCompleto: 'Carlos Mendoza Rojas',
+        correo: 'agente.carlos@inmobiliaria.bo',
+        telefono: '+591 72045618',
+      },
+    };
+
+    const recalculado = mapearPropiedadPublica(registroHistorico, {
+      valorVenta: new Prisma.Decimal('12.1000'),
+      valorCompra: new Prisma.Decimal('12.1000'),
+      moneda: 'USD/BOB',
+      fechaReferencia: new Date('2026-12-08T12:00:00.000Z'),
+      fuente: 'Banco Central de Bolivia (bcb.gob.bo)',
+      origen: 'api_externa',
+      aviso: null,
+    });
+
+    expect(recalculado.tipoCambioAplicado).toBe(12.1);
+    expect(recalculado.precioBob).toBe(242000);
+    expect(recalculado.fechaTipoCambio).toBe('2026-12-08T12:00:00.000Z');
+
+    const respaldo = mapearPropiedadPublica(registroHistorico, null);
+    expect(respaldo.tipoCambioAplicado).toBe(12.09);
+    expect(respaldo.precioBob).toBe(241800);
+    expect(respaldo.fechaTipoCambio).toBe('2026-12-07T12:00:00.000Z');
   });
 });
