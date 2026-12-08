@@ -38,7 +38,13 @@ Thumbs.db
 !.vscode/extensions.json
 .~lock.*
 
-# Documentos internos de trabajo que no deben subirse al repositorio público
+# Documentos internos de trabajo, estudio y auditoría (se mantienen solo los entregables solicitados en el repo público)
 prompt-maestro-portal-inmobiliario.md
+documentacion/decisiones-arquitectura.md
+documentacion/auditoria-seguridad-calidad.md
+documentacion/trazabilidad-requisitos.md
+documentacion/guia-estudio-sistema.md
+documentacion/guia-defensa.md
+skills-lock.json
+src/app/apple-icon12.png
 .vercel
-.env*

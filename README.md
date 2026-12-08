@@ -3,9 +3,10 @@
 Aplicación web **Full Stack** para el registro, revisión editorial y publicación de propiedades inmobiliarias en Bolivia, con flujo formal de aprobación entre **Agentes** y **Supervisores** y conversión automática de precios **USD → BOB** utilizando el tipo de cambio oficial del Banco Central de Bolivia (**BCB**) consumido exclusivamente desde el servidor.
 
 > **Aplicación en producción (HTTPS):** [https://inmoandes-bolivia.vercel.app](https://inmoandes-bolivia.vercel.app)  
+> **Documentación interactiva API (Swagger / OpenAPI 3.0):** `/api-docs` y `/api/openapi` _(acceso protegido exclusivo para rol `SUPERVISOR` para reducir superficie de reconocimiento público)_  
 > **Repositorio público (GitHub):** [https://github.com/gaboparadatrigo1996/PRUEBA](https://github.com/gaboparadatrigo1996/PRUEBA)  
 > **Guía de instalación y despliegue:** consulta [`INSTALL.md`](./INSTALL.md).  
-> **Documentación técnica adicional:** [Decisiones de arquitectura](./documentacion/decisiones-arquitectura.md) · [Diagrama ER](./documentacion/diagrama-er.md) · [Auditoría de seguridad](./documentacion/auditoria-seguridad-calidad.md) · [Matriz de trazabilidad](./documentacion/trazabilidad-requisitos.md) · [Guía de defensa](./documentacion/guia-defensa.md).
+> **Diagrama de base de datos:** [Diagrama ER (Mermaid)](./documentacion/diagrama-er.md) · [Diagrama ER (SVG)](./documentacion/diagrama-er.svg).
 
 ---
 
@@ -48,7 +49,7 @@ La aplicación contempla **tres perfiles** diferenciados y **no cuenta con regis
 
 ### 3. Supervisor (`SUPERVISOR`)
 
-- Accede a `/panel/supervisor` con pestañas de cápsula deslizante para gestionar la bandeja de propiedades `EN_REVISION`, consultar el historial completo de dictámenes (`/panel/supervisor?vista=historial`) y administrar el catálogo de categorías (`/panel/supervisor/categorias`).
+- Accede a `/panel/supervisor` con pestañas de cápsula deslizante flotante (y botones táctiles en celular) para gestionar la bandeja de propiedades `EN_REVISION`, consultar el historial completo de dictámenes (`/panel/supervisor?vista=historial`), administrar categorías (`/panel/supervisor/categorias`), gestionar el equipo interno (`/panel/supervisor/usuarios`: alta de agentes/supervisores, cambio de contraseña y activación/revocación inmediata) y consultar la consola interactiva **API Swagger** (`/api-docs`).
 - Inspecciona la ficha completa con galería interactiva e historial previo en `/panel/supervisor/[id]`.
 - **Aprueba** la publicación (el servidor asigna automáticamente `fecha_publicacion` y registra el dictamen en `revisiones` de forma atómica) o **devuelve** con observaciones obligatorias para que el agente corrija y reenvíe.
 
@@ -86,7 +87,7 @@ Al ejecutar `pnpm semilla` (idempotente) se cargan **3 usuarios**, **6 categorí
 | **Validación**               | **Zod 4**                                                               | Fuente única de verdad para formularios del cliente, entradas HTTP (`body`, `params`, `query`), variables de entorno al arranque y respuesta JSON de la API externa BCB.                              |
 | **Estilos e interfaz**       | **Tailwind CSS 4** + componentes propios + **Modern Web Guidance**      | Sistema de diseño editorial propio (paleta travertino, esmeralda `#163832` y terracota `#9a4a1c`, tipografía _Fraunces_ + _Plus Jakarta Sans_) con accesibilidad WCAG AA.                             |
 | **Almacenamiento de imagen** | **Dual: URL HTTPS o subida validada (disco local / Vercel Blob)**       | Encapsulado en `servicio-almacenamiento.ts` con validación de _magic bytes_. En local persiste en `DIRECTORIO_SUBIDAS` (`/api/archivos/[nombre]`); en producción usa **Vercel Blob** (CDN HTTPS).     |
-| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 22 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
+| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 24 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
 | **Despliegue**               | **Vercel** + **Neon PostgreSQL** + **Vercel Blob**                      | Despliegue continuo desde GitHub con HTTPS automático (`Secure` cookies), PostgreSQL 16 gestionado en Neon (migraciones y semilla inicial vía `vercel.json`) y almacenamiento de objetos persistente. |
 
 ---
@@ -108,7 +109,7 @@ El backend aplica separación estricta en **3 capas**:
 │   ├── migrations/                 # Migraciones SQL versionadas
 │   └── semilla.ts                  # Poblado inicial idempotente
 ├── pruebas/                        # Suite Vitest (estados, tipo de cambio, Zod, seguridad)
-├── documentacion/                  # ER (Mermaid + SVG), arquitectura, auditoría, defensa, capturas
+├── documentacion/                  # Diagrama ER (Mermaid + SVG) y capturas de pantalla
 └── src/
     ├── middleware.ts               # Protección CSRF (Origin), sesión y roles en /panel/**
     ├── instrumentation.ts          # Validación temprana de entorno al arranque
@@ -116,8 +117,9 @@ El backend aplica separación estricta en **3 capas**:
     ├── app/
     │   ├── (publico)/propiedades/  # Catálogo público y ficha detallada
     │   ├── (autenticacion)/ingresar/
-    │   ├── (panel)/panel/          # Paneles de Agente y Supervisor
-    │   └── api/                    # 15 rutas REST en español
+    │   ├── (panel)/panel/          # Paneles de Agente y Supervisor (incl. categorías y equipo)
+    │   ├── api-docs/               # Documentación interactiva Swagger / OpenAPI 3.0
+    │   └── api/                    # 21 rutas REST en español (+ /api/openapi)
     ├── componentes/                # Componentes UI, propiedades, panel y compartidos
     ├── servicios/                  # Reglas de negocio, BCB y almacenamiento
     ├── repositorios/               # Acceso a PostgreSQL vía Prisma
@@ -202,9 +204,10 @@ erDiagram
 
 ## Seguridad implementada
 
-El informe completo con evidencia por control se encuentra en [`documentacion/auditoria-seguridad-calidad.md`](./documentacion/auditoria-seguridad-calidad.md):
+Controles de defensa en profundidad aplicados en todas las capas del sistema:
 
-- **Autenticación y roles en servidor:** cookie `HttpOnly`, `SameSite=Lax`, `Secure` en producción (`Max-Age=8h`). Además de `src/middleware.ts`, cada Route Handler y Server Component revalida sesión, vigencia y rol contra PostgreSQL (`exigirSesion`, `exigirRol`).
+- **Autenticación y roles en servidor:** cookie `HttpOnly`, `SameSite=Lax`, `Secure` en producción (`Max-Age=8h`). Además de `src/middleware.ts`, cada Route Handler y Server Component revalida sesión, vigencia (`activo = true`) y rol contra PostgreSQL (`exigirSesion`, `exigirRol`), permitiendo revocación inmediata al desactivar cuentas.
+- **Documentación API restringida:** `/api-docs` y `/api/openapi` exigen sesión con rol `SUPERVISOR` (`401`/`403` para anónimos o agentes, `noindex`, `Cache-Control: private, no-store` y sin contraseñas reales en ejemplos), aplicando el principio de menor privilegio y reduciendo la superficie de reconocimiento público.
 - **Prevención de IDOR:** `exigirPropiedadPropiaDelAgente` verifica `propiedad.agenteId === sesion.id` antes de leer, editar, eliminar o enviar a revisión.
 - **Protección contra fuerza bruta:** límite de intentos en login (`429 Too Many Requests`) con comparación de hash `bcryptjs` en tiempo equilibrado y mensaje único genérico.
 - **Protección CSRF y cabeceras HTTP:** validación de cabecera `Origin` en mutaciones `/api/**` (`HTTP 403 ORIGEN_NO_PERMITIDO`) más `Content-Security-Policy` (incluyendo `connect-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy` y `Strict-Transport-Security`.
@@ -230,22 +233,23 @@ El informe completo con evidencia por control se encuentra en [`documentacion/au
 Durante el desarrollo se utilizó un flujo asistido por IA de forma transparente, iterativa y verificada paso a paso:
 
 - **Herramientas empleadas:**
-  - **Agente de programación (Antigravity / Gemini):** apoyo en arquitectura, implementación incremental por fases (Fases 0–12), refactorización, pruebas unitarias y redacción técnica.
-  - **Skill `modern-web-guidance`:** consultada explícitamente antes de construir y pulir la interfaz (`/ingresar`, catálogo público, tarjetas accesibles, diálogo nativo `<dialog>` con `showModal()`, enlaces de salto, foco visible, prioridades LCP `fetchPriority="high"` y contraste WCAG AA).
-  - **Chromium headless (CDP) y utilidades de línea de comandos:** automatización de recorridos interactivos, auditoría DOM de accesibilidad y captura visual de pantallas en 3 anchos (`1440px`, `768px`, `375px`).
+  - **Agente de programación (Antigravity / Gemini):** apoyo en arquitectura, implementación incremental por fases (Fases 0–13), refactorización, pruebas unitarias, especificación OpenAPI y redacción técnica.
+  - **IA generativa de imágenes para identidad visual:** el **logotipo institucional de InmoAndes** (montañas andinas, cubierta residencial y tipografía de marca) fue creado con inteligencia artificial generativa y posteriormente postprocesado localmente para obtener fondos transparentes limpios (`public/logo-inmoandes.png`), su variante clara sin fondo para superficies oscuras (`public/logo-inmoandes-claro.png`) y los favicons multi-resolución (`src/app/icon.png`, `src/app/apple-icon.png`, `src/app/favicon.ico`).
+  - **Skill `modern-web-guidance`:** consultada explícitamente antes de construir y pulir la interfaz (`/ingresar`, catálogo público, tarjetas accesibles, selectores desplegables, encabezados sticky sin reflujo, diálogo nativo `<dialog>` con `showModal()`, enlaces de salto, foco visible, prioridades LCP `fetchPriority="high"`, `content-visibility: auto` y contraste WCAG AA).
+  - **Chromium headless (CDP) y utilidades de línea de comandos:** automatización de recorridos interactivos, auditoría DOM de accesibilidad y captura visual de pantallas en escritorio y celular (`1440px`, `768px`, `390px`/`375px`).
 - **Cómo se verificaron todos los resultados:**
   - **Verificación real de contratos externos:** antes de codificar el servicio de tipo de cambio se consultó en vivo `https://apibcb.cucu.bo/api/v1/tc/oficial` para ajustar el esquema Zod al formato real `tc_oficial`.
   - **Compilación y análisis estático:** `pnpm formato:verificar`, `pnpm tipos` (`tsc --noEmit` estricto), `pnpm lint` (prohibiendo `any`) y `pnpm build` ejecutados al cierre de cada fase.
-  - **Pruebas automatizadas (`pnpm pruebas`):** 22 pruebas en Vitest sobre máquina de estados (todas las transiciones), servicio BCB (con mocks de reintento, respaldo y 503), validaciones Zod, JWT, autorización por rol, _magic bytes_ y límite de intentos.
-  - **Pruebas de extremo a extremo y seguridad en vivo:** peticiones `curl` y recorridos en Chromium verificando 401/403/404/409, anti-IDOR entre agentes, rechazo CSRF por origen cruzado, inspección visual de capturas y clonado limpio desde cero siguiendo `INSTALL.md`.
+  - **Pruebas automatizadas (`pnpm pruebas`):** 24 pruebas en Vitest sobre máquina de estados (todas las transiciones), servicio BCB (con mocks de reintento, respaldo y 503), validaciones Zod (incluyendo gestión interna de usuarios y categorías), JWT, autorización por rol, _magic bytes_ y límite de intentos.
+  - **Pruebas de extremo a extremo y seguridad en vivo:** peticiones `curl` y recorridos en Chromium verificando 401/403/404/409, anti-IDOR entre agentes, revocación inmediata al desactivar cuentas, rechazo CSRF por origen cruzado, inspección visual de capturas y clonado limpio desde cero siguiendo `INSTALL.md`.
 
 ---
 
 ## Qué mejorarías con más tiempo
 
-_(Las mejoras de galería múltiple ordenable, gestión de categorías para supervisores, buscador flotante, cápsula deslizante y pipeline CI en GitHub Actions ya fueron implementadas en la Fase 13.)_
+_(Las mejoras de galería múltiple ordenable, gestión de categorías y equipo interno para supervisores, buscador flotante, cápsulas deslizantes, selectores estilizados, Swagger/OpenAPI en `/api-docs` y pipeline CI en GitHub Actions ya fueron implementadas en la Fase 13.)_
 
 1. **Almacenamiento distribuido (Redis / Upstash) para límite de intentos y caché:** compartir el contador de intentos de inicio de sesión y la caché breve del tipo de cambio entre todas las instancias serverless de producción.
 2. **Notificaciones automáticas por correo electrónico (Resend / SMTP):** avisar al agente en tiempo real cuando una propiedad es aprobada o devuelta con observaciones.
-3. **Revocación inmediata de sesiones y administración de cuentas de usuario:** incorporar listado de revocación de JWT y módulo administrativo para altas/bajas y restablecimiento de contraseñas de agentes y supervisores.
-4. **Pruebas E2E Playwright en GitHub Actions:** complementar el workflow `.github/workflows/ci.yml` actual con recorridos automatizados de navegador sobre un servicio PostgreSQL efímero.
+3. **Pruebas E2E Playwright en GitHub Actions:** complementar el workflow `.github/workflows/ci.yml` actual con recorridos automatizados de navegador sobre un servicio PostgreSQL efímero.
+4. **Historial de auditoría de cuentas y filtros avanzados por rango de precio/ciudad:** extender el buscador público con rangos numéricos USD/BOB y registro auditable de altas/bajas del equipo.
