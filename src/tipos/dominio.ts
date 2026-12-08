@@ -46,6 +46,7 @@ export interface UsuarioGestionDto {
   id: string;
   nombreCompleto: string;
   correo: string;
+  telefono: string | null;
   rol: RolUsuario;
   activo: boolean;
   creadoEn: string;
@@ -84,6 +85,8 @@ export interface PropiedadPublicaDto {
   agente: {
     id: string;
     nombreCompleto: string;
+    correo: string;
+    telefono: string | null;
   };
 }
 
@@ -111,6 +114,7 @@ export interface PropiedadGestionDto {
     id: string;
     nombreCompleto: string;
     correo: string;
+    telefono: string | null;
   };
   revisiones: RevisionResumenDto[];
 }

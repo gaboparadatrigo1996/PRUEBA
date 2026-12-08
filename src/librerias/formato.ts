@@ -56,3 +56,67 @@ export function formatearUbicacion(ciudad: string, zona: string): string {
   }
   return `${ciudadLimpia} — Zona ${zonaLimpia}`;
 }
+
+/**
+ * Normaliza un número telefónico a dígitos internacionales (sin '+'),
+ * asumiendo prefijo de Bolivia (+591) cuando se ingresan 8 dígitos locales.
+ */
+export function normalizarTelefonoParaEnlace(telefono: string | null | undefined): string | null {
+  if (!telefono) {
+    return null;
+  }
+
+  let digitos = telefono.replace(/\D/g, '');
+  if (digitos.startsWith('00')) {
+    digitos = digitos.slice(2);
+  }
+  if (digitos.length === 8) {
+    digitos = `591${digitos}`;
+  }
+  if (digitos.length < 7 || digitos.length > 15) {
+    return null;
+  }
+
+  return digitos;
+}
+
+/**
+ * Formatea un número telefónico para visualización legible en fichas y panel.
+ */
+export function formatearTelefonoMostrar(telefono: string | null | undefined): string | null {
+  const limpio = telefono?.trim();
+  if (!limpio) {
+    return null;
+  }
+
+  const digitos = normalizarTelefonoParaEnlace(limpio);
+  if (digitos && digitos.startsWith('591') && digitos.length === 11) {
+    return `+591 ${digitos.slice(3, 7)} ${digitos.slice(7)}`;
+  }
+
+  return limpio;
+}
+
+export function construirEnlaceTelefono(telefono: string | null | undefined): string | null {
+  const digitos = normalizarTelefonoParaEnlace(telefono);
+  return digitos ? `tel:+${digitos}` : null;
+}
+
+export function construirEnlaceWhatsapp(
+  telefono: string | null | undefined,
+  mensaje: string
+): string | null {
+  const digitos = normalizarTelefonoParaEnlace(telefono);
+  if (!digitos) {
+    return null;
+  }
+  return `https://wa.me/${digitos}?text=${encodeURIComponent(mensaje)}`;
+}
+
+export function construirEnlaceCorreoContacto(
+  correo: string,
+  asunto: string,
+  cuerpo: string
+): string {
+  return `mailto:${correo.trim()}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}

@@ -20,6 +20,7 @@ import {
   formatearFechaPublicacion,
   formatearPrecioBob,
   formatearPrecioUsd,
+  formatearTelefonoMostrar,
   formatearUbicacion,
 } from '@/librerias/formato';
 import { obtenerSesion } from '@/librerias/sesion';
@@ -106,7 +107,11 @@ export default async function PaginaDetalleRevisionSupervisor({
                 <span>
                   Agente:{' '}
                   <strong className="text-[#1c1917]">{propiedad.agente.nombreCompleto}</strong> (
-                  {propiedad.agente.correo})
+                  {propiedad.agente.correo}
+                  {propiedad.agente.telefono
+                    ? ` · ${formatearTelefonoMostrar(propiedad.agente.telefono)}`
+                    : ''}
+                  )
                 </span>
               </p>
               {propiedad.fechaPublicacion ? (

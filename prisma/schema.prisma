@@ -37,6 +37,7 @@ model Usuario {
   id             String     @id @default(uuid()) @db.Uuid
   nombreCompleto String     @map("nombre_completo") @db.VarChar(120)
   correo         String     @unique @db.VarChar(180)
+  telefono       String?    @db.VarChar(30)
   contrasenaHash String     @map("contrasena_hash") @db.VarChar(255)
   rol            RolUsuario
   activo         Boolean    @default(true)

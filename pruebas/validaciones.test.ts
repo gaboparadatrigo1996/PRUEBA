@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { validarEntorno } from '@/configuracion/entorno';
-import { formatearUbicacion } from '@/librerias/formato';
+import {
+  construirEnlaceCorreoContacto,
+  construirEnlaceTelefono,
+  construirEnlaceWhatsapp,
+  formatearTelefonoMostrar,
+  formatearUbicacion,
+  normalizarTelefonoParaEnlace,
+} from '@/librerias/formato';
 import { esquemaIngreso } from '@/validaciones/autenticacion';
 import { esquemaCrearCategoria } from '@/validaciones/categorias';
 import { esquemaIdUuid, esquemaNombreArchivoSeguro } from '@/validaciones/comunes';
@@ -175,5 +182,40 @@ describe('Validaciones Zod compartidas', () => {
 
     expect(esquemaActualizarUsuario.safeParse({}).success).toBe(false);
     expect(esquemaActualizarUsuario.safeParse({ activo: false }).success).toBe(true);
+    expect(esquemaActualizarUsuario.safeParse({ telefono: '+591 72045618' }).success).toBe(true);
+
+    const telefonoLimpio = esquemaActualizarUsuario.safeParse({ telefono: '   ' });
+    expect(telefonoLimpio.success).toBe(true);
+    if (telefonoLimpio.success) {
+      expect(telefonoLimpio.data.telefono).toBeNull();
+    }
+
+    expect(esquemaActualizarUsuario.safeParse({ telefono: 'abc-123' }).success).toBe(false);
+    expect(esquemaActualizarUsuario.safeParse({ telefono: '12345' }).success).toBe(false);
+  });
+
+  it('normaliza teléfonos de Bolivia y construye enlaces seguros de WhatsApp, llamada y correo', () => {
+    expect(normalizarTelefonoParaEnlace('72045618')).toBe('59172045618');
+    expect(normalizarTelefonoParaEnlace('+591 7204-5618')).toBe('59172045618');
+    expect(normalizarTelefonoParaEnlace('00591 76491205')).toBe('59176491205');
+    expect(normalizarTelefonoParaEnlace('123')).toBeNull();
+
+    expect(formatearTelefonoMostrar('+591 72045618')).toBe('+591 7204 5618');
+    expect(formatearTelefonoMostrar('76491205')).toBe('+591 7649 1205');
+    expect(formatearTelefonoMostrar('   ')).toBeNull();
+
+    expect(construirEnlaceTelefono('+591 72045618')).toBe('tel:+59172045618');
+    expect(construirEnlaceWhatsapp('+591 72045618', 'Hola, consulta sobre casa')).toBe(
+      'https://wa.me/59172045618?text=Hola%2C%20consulta%20sobre%20casa'
+    );
+    expect(construirEnlaceWhatsapp(null, 'Hola')).toBeNull();
+
+    expect(
+      construirEnlaceCorreoContacto(
+        'agente.carlos@inmobiliaria.bo',
+        'Consulta propiedad',
+        'Hola Carlos'
+      )
+    ).toBe('mailto:agente.carlos@inmobiliaria.bo?subject=Consulta%20propiedad&body=Hola%20Carlos');
   });
 });

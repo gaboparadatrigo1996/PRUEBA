@@ -10,6 +10,7 @@ erDiagram
         uuid id PK
         varchar nombre_completo
         varchar correo UK
+        varchar telefono "nullable (WhatsApp / llamada)"
         varchar contrasena_hash
         rol_usuario rol "AGENTE | SUPERVISOR"
         boolean activo

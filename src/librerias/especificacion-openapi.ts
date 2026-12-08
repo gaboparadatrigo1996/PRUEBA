@@ -126,6 +126,8 @@ export function construirEspecificacionOpenApi() {
               properties: {
                 id: { type: 'string', format: 'uuid' },
                 nombreCompleto: { type: 'string' },
+                correo: { type: 'string', format: 'email' },
+                telefono: { type: 'string', nullable: true, example: '+591 72045618' },
               },
             },
           },
@@ -155,6 +157,7 @@ export function construirEspecificacionOpenApi() {
             id: { type: 'string', format: 'uuid' },
             nombreCompleto: { type: 'string', example: 'Valeria Morales Flores' },
             correo: { type: 'string', format: 'email', example: 'agente.valeria@inmobiliaria.bo' },
+            telefono: { type: 'string', nullable: true, example: '+591 72045618' },
             rol: { type: 'string', enum: ['AGENTE', 'SUPERVISOR'] },
             activo: { type: 'boolean', example: true },
             creadoEn: { type: 'string', format: 'date-time' },
@@ -663,6 +666,11 @@ export function construirEspecificacionOpenApi() {
                       format: 'email',
                       example: 'agente.valeria@inmobiliaria.bo',
                     },
+                    telefono: {
+                      type: 'string',
+                      nullable: true,
+                      example: '+591 72045618',
+                    },
                     contrasena: { type: 'string', minLength: 8, example: 'ClaveInicial2026!' },
                     rol: { type: 'string', enum: ['AGENTE', 'SUPERVISOR'], default: 'AGENTE' },
                   },
@@ -681,7 +689,8 @@ export function construirEspecificacionOpenApi() {
       '/api/usuarios/{id}': {
         patch: {
           tags: ['Equipo y usuarios (Supervisor)'],
-          summary: 'Actualizar estado activo, rol o restablecer contraseña de una cuenta',
+          summary:
+            'Actualizar teléfono de contacto, estado activo, rol o restablecer contraseña de una cuenta',
           security: [{ cookieSesion: [] }],
           parameters: [
             { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
@@ -693,6 +702,7 @@ export function construirEspecificacionOpenApi() {
                 schema: {
                   type: 'object',
                   properties: {
+                    telefono: { type: 'string', nullable: true, example: '+591 72045618' },
                     activo: { type: 'boolean' },
                     rol: { type: 'string', enum: ['AGENTE', 'SUPERVISOR'] },
                     nuevaContrasena: { type: 'string', minLength: 8 },

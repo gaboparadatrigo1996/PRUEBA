@@ -7,6 +7,7 @@ import {
   EyeOff,
   KeyRound,
   Loader2,
+  Phone,
   ShieldCheck,
   Sparkles,
   UserCheck,
@@ -24,7 +25,7 @@ import {
   type OpcionSelectorEstilizado,
 } from '@/componentes/ui/selector-estilizado';
 import { combinarClases } from '@/librerias/clases';
-import { formatearFechaPublicacion } from '@/librerias/formato';
+import { formatearFechaPublicacion, formatearTelefonoMostrar } from '@/librerias/formato';
 import type { RespuestaApi, RolUsuario, UsuarioGestionDto } from '@/tipos/dominio';
 import { esquemaActualizarUsuario, esquemaCrearUsuario } from '@/validaciones/usuarios';
 
@@ -83,6 +84,7 @@ export function GestorUsuariosSupervisor({
 
   const [nombreCompleto, setNombreCompleto] = useState('');
   const [correo, setCorreo] = useState('');
+  const [telefono, setTelefono] = useState('');
   const [rol, setRol] = useState<RolUsuario>('AGENTE');
   const [contrasena, setContrasena] = useState('');
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
@@ -92,6 +94,7 @@ export function GestorUsuariosSupervisor({
   const [credencialesRecienCreadas, setCredencialesRecienCreadas] = useState<{
     nombreCompleto: string;
     correo: string;
+    telefono: string | null;
     contrasena: string;
     rol: RolUsuario;
   } | null>(null);
@@ -99,6 +102,8 @@ export function GestorUsuariosSupervisor({
 
   const [usuarioResetClaveId, setUsuarioResetClaveId] = useState<string | null>(null);
   const [nuevaClaveReset, setNuevaClaveReset] = useState('');
+  const [usuarioEditarTelefonoId, setUsuarioEditarTelefonoId] = useState<string | null>(null);
+  const [telefonoEdicion, setTelefonoEdicion] = useState('');
   const [procesandoUsuarioId, setProcesandoUsuarioId] = useState<string | null>(null);
 
   const [usuarioCambioEstado, setUsuarioCambioEstado] = useState<UsuarioGestionDto | null>(null);
@@ -117,6 +122,7 @@ export function GestorUsuariosSupervisor({
     const validacion = esquemaCrearUsuario.safeParse({
       nombreCompleto,
       correo,
+      telefono,
       contrasena,
       rol,
     });
@@ -145,11 +151,13 @@ export function GestorUsuariosSupervisor({
       setCredencialesRecienCreadas({
         nombreCompleto: cuerpo.datos.nombreCompleto,
         correo: cuerpo.datos.correo,
+        telefono: cuerpo.datos.telefono,
         contrasena: validacion.data.contrasena,
         rol: cuerpo.datos.rol,
       });
       setNombreCompleto('');
       setCorreo('');
+      setTelefono('');
       setContrasena('');
       setRol('AGENTE');
       setCopiado(false);
@@ -268,6 +276,60 @@ export function GestorUsuariosSupervisor({
     }
   }
 
+  async function guardarTelefono(usuario: UsuarioGestionDto): Promise<void> {
+    if (procesandoUsuarioId) return;
+
+    const validacion = esquemaActualizarUsuario.safeParse({
+      telefono: telefonoEdicion,
+    });
+    if (!validacion.success) {
+      setNotificacion({
+        tipo: 'error',
+        mensaje:
+          validacion.error.issues[0]?.message ??
+          'El número de teléfono o WhatsApp ingresado no es válido.',
+      });
+      return;
+    }
+
+    setProcesandoUsuarioId(usuario.id);
+    setNotificacion(null);
+
+    try {
+      const respuesta = await fetch(`/api/usuarios/${usuario.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telefono: validacion.data.telefono ?? null }),
+      });
+      const cuerpo = (await respuesta.json()) as RespuestaApi<UsuarioGestionDto>;
+
+      if (!respuesta.ok || !cuerpo.exito) {
+        setNotificacion({
+          tipo: 'error',
+          mensaje: !cuerpo.exito ? cuerpo.error.mensaje : 'No se pudo actualizar el teléfono.',
+        });
+        return;
+      }
+
+      setUsuarioEditarTelefonoId(null);
+      setTelefonoEdicion('');
+      setNotificacion({
+        tipo: 'exito',
+        mensaje: cuerpo.datos.telefono
+          ? `Teléfono de contacto actualizado para «${usuario.nombreCompleto}».`
+          : `Se quitó el teléfono de contacto de «${usuario.nombreCompleto}».`,
+      });
+      router.refresh();
+    } catch {
+      setNotificacion({
+        tipo: 'error',
+        mensaje: 'Error de conexión al actualizar el teléfono.',
+      });
+    } finally {
+      setProcesandoUsuarioId(null);
+    }
+  }
+
   const totalAgentes = usuariosIniciales.filter((u) => u.rol === 'AGENTE' && u.activo).length;
   const totalSupervisores = usuariosIniciales.filter(
     (u) => u.rol === 'SUPERVISOR' && u.activo
@@ -326,6 +388,12 @@ export function GestorUsuariosSupervisor({
                 <span>
                   <strong>Correo:</strong> {credencialesRecienCreadas.correo}
                 </span>
+                {credencialesRecienCreadas.telefono ? (
+                  <span>
+                    <strong>Teléfono:</strong>{' '}
+                    {formatearTelefonoMostrar(credencialesRecienCreadas.telefono)}
+                  </span>
+                ) : null}
                 <span>
                   <strong>Contraseña:</strong> {credencialesRecienCreadas.contrasena}
                 </span>
@@ -375,7 +443,9 @@ export function GestorUsuariosSupervisor({
             </label>
             <input
               id="usuario-nombre"
+              name="nombreCompleto"
               type="text"
+              autoComplete="name"
               required
               maxLength={120}
               value={nombreCompleto}
@@ -394,7 +464,12 @@ export function GestorUsuariosSupervisor({
             </label>
             <input
               id="usuario-correo"
+              name="correo"
               type="email"
+              autoComplete="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               maxLength={180}
               value={correo}
@@ -402,6 +477,33 @@ export function GestorUsuariosSupervisor({
               placeholder="agente.valeria@inmobiliaria.bo"
               className="block min-h-[2.75rem] w-full rounded-xl border border-[#78716c] bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-[#78716c] hover:border-[#163832]"
             />
+          </div>
+
+          <div className="md:col-span-4">
+            <label
+              htmlFor="usuario-telefono"
+              className="mb-1.5 block text-xs font-semibold tracking-wide text-[#44403c] uppercase"
+            >
+              Teléfono / WhatsApp (opcional)
+            </label>
+            <input
+              id="usuario-telefono"
+              name="telefono"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={30}
+              aria-describedby="usuario-telefono-ayuda"
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+              placeholder="+591 72045618"
+              className="block min-h-[2.75rem] w-full rounded-xl border border-[#78716c] bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-[#78716c] hover:border-[#163832]"
+            />
+            <span id="usuario-telefono-ayuda" className="mt-1 block text-[11px] text-[#57534e]">
+              Visible en la ficha pública para contacto por WhatsApp o llamada.
+            </span>
           </div>
 
           <div className="md:col-span-4">
@@ -423,7 +525,7 @@ export function GestorUsuariosSupervisor({
             />
           </div>
 
-          <div className="md:col-span-8">
+          <div className="md:col-span-5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
                 htmlFor="usuario-contrasena"
@@ -446,7 +548,9 @@ export function GestorUsuariosSupervisor({
             <div className="relative">
               <input
                 id="usuario-contrasena"
+                name="contrasena"
                 type={mostrarContrasena ? 'text' : 'password'}
+                autoComplete="new-password"
                 required
                 minLength={8}
                 maxLength={128}
@@ -457,6 +561,7 @@ export function GestorUsuariosSupervisor({
               />
               <button
                 type="button"
+                aria-pressed={mostrarContrasena}
                 onClick={() => setMostrarContrasena((v) => !v)}
                 aria-label={mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 className="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#57534e] hover:bg-[#f1ede4]"
@@ -470,7 +575,7 @@ export function GestorUsuariosSupervisor({
             </div>
           </div>
 
-          <div className="flex items-end md:col-span-4">
+          <div className="flex items-end md:col-span-3">
             <button
               type="submit"
               disabled={creando}
@@ -505,7 +610,9 @@ export function GestorUsuariosSupervisor({
           {usuariosIniciales.map((usuario) => {
             const esPropio = usuario.id === supervisorActualId;
             const enResetClave = usuarioResetClaveId === usuario.id;
+            const enEditarTelefono = usuarioEditarTelefonoId === usuario.id;
             const ocupado = procesandoUsuarioId === usuario.id;
+            const telefonoFormateado = formatearTelefonoMostrar(usuario.telefono);
 
             return (
               <li key={usuario.id} className="space-y-3 px-5 py-4 sm:px-6">
@@ -546,7 +653,11 @@ export function GestorUsuariosSupervisor({
                     </div>
 
                     <p className="mt-1 text-xs text-[#57534e]">
-                      {usuario.correo} · Alta: {formatearFechaPublicacion(usuario.creadoEn)} ·{' '}
+                      {usuario.correo} ·{' '}
+                      <span className="font-medium text-[#1c1917] tabular-nums">
+                        {telefonoFormateado ?? 'Sin teléfono'}
+                      </span>{' '}
+                      · Alta: {formatearFechaPublicacion(usuario.creadoEn)} ·{' '}
                       {usuario.rol === 'AGENTE'
                         ? `${usuario.totalPropiedades} propiedad(es)`
                         : `${usuario.totalRevisiones} dictamen(es)`}
@@ -557,7 +668,24 @@ export function GestorUsuariosSupervisor({
                     <button
                       type="button"
                       disabled={ocupado}
+                      aria-expanded={enEditarTelefono}
                       onClick={() => {
+                        setUsuarioResetClaveId(null);
+                        setUsuarioEditarTelefonoId(enEditarTelefono ? null : usuario.id);
+                        setTelefonoEdicion(usuario.telefono ?? '');
+                      }}
+                      className="inline-flex min-h-[2.375rem] items-center gap-1.5 rounded-xl border border-[#78716c] bg-white px-3 py-1.5 text-xs font-semibold text-[#1c1917] transition hover:border-[#163832] hover:bg-[#f1ede4]"
+                    >
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Teléfono</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      aria-expanded={enResetClave}
+                      onClick={() => {
+                        setUsuarioEditarTelefonoId(null);
                         setUsuarioResetClaveId(enResetClave ? null : usuario.id);
                         setNuevaClaveReset('');
                       }}
@@ -594,6 +722,49 @@ export function GestorUsuariosSupervisor({
                     ) : null}
                   </div>
                 </div>
+
+                {enEditarTelefono ? (
+                  <div className="flex flex-col gap-2 rounded-xl border border-[#e7e2d9] bg-[#faf8f4] p-3 sm:flex-row sm:items-center">
+                    <label htmlFor={`telefono-${usuario.id}`} className="sr-only">
+                      Teléfono o WhatsApp de {usuario.nombreCompleto}
+                    </label>
+                    <input
+                      id={`telefono-${usuario.id}`}
+                      name="telefono"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={30}
+                      value={telefonoEdicion}
+                      onChange={(e) => setTelefonoEdicion(e.target.value)}
+                      placeholder="Ej. +591 72045618 (dejar vacío para quitar)"
+                      className="min-h-[2.375rem] flex-1 rounded-xl border border-[#78716c] bg-white px-3 py-1.5 text-xs text-[#1c1917]"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={ocupado}
+                        onClick={() => void guardarTelefono(usuario)}
+                        className="inline-flex min-h-[2.375rem] items-center gap-1 rounded-xl bg-[#163832] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0f2924] disabled:opacity-65"
+                      >
+                        {ocupado ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>Guardar teléfono</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setUsuarioEditarTelefonoId(null)}
+                        aria-label="Cancelar edición de teléfono"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#78716c] bg-white text-[#44403c] hover:bg-[#f1ede4]"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
 
                 {enResetClave ? (
                   <div className="flex flex-col gap-2 rounded-xl border border-[#e7e2d9] bg-[#faf8f4] p-3 sm:flex-row sm:items-center">

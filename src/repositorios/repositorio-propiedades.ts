@@ -34,6 +34,7 @@ export const seleccionPropiedadGestion = {
       id: true,
       nombreCompleto: true,
       correo: true,
+      telefono: true,
     },
   },
   revisiones: {
@@ -82,6 +83,8 @@ export const seleccionPropiedadPublica = {
     select: {
       id: true,
       nombreCompleto: true,
+      correo: true,
+      telefono: true,
     },
   },
   imagenes: {

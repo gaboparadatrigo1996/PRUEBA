@@ -86,6 +86,29 @@ async function poblarGaleriaInicial(): Promise<void> {
   }
 }
 
+const TELEFONOS_INICIALES: Array<{ correo: string; telefono: string }> = [
+  { correo: 'supervisor@inmobiliaria.bo', telefono: '+591 71548290' },
+  { correo: 'agente.carlos@inmobiliaria.bo', telefono: '+591 72045618' },
+  { correo: 'agente.lucia@inmobiliaria.bo', telefono: '+591 76491205' },
+];
+
+async function poblarTelefonosIniciales(): Promise<number> {
+  let actualizados = 0;
+  for (const registro of TELEFONOS_INICIALES) {
+    const resultado = await prisma.usuario.updateMany({
+      where: {
+        correo: registro.correo,
+        telefono: null,
+      },
+      data: {
+        telefono: registro.telefono,
+      },
+    });
+    actualizados += resultado.count;
+  }
+  return actualizados;
+}
+
 async function ejecutarSemilla(): Promise<void> {
   const soloSiVacio = process.argv.includes('--si-vacio');
   if (soloSiVacio) {
@@ -97,7 +120,14 @@ async function ejecutarSemilla(): Promise<void> {
         console.warn(
           'Galería inicial de propiedades destacadas poblada sin alterar datos existentes.'
         );
-      } else {
+      }
+
+      const telefonosActualizados = await poblarTelefonosIniciales();
+      if (telefonosActualizados > 0) {
+        console.warn(
+          `Teléfonos de contacto iniciales asignados a ${telefonosActualizados} usuario(s) sin alterar números personalizados.`
+        );
+      } else if (totalGaleria > 0) {
         console.warn(
           `Base de datos ya inicializada (${totalUsuarios} usuarios existentes); se omite semilla automática.`
         );
@@ -114,6 +144,7 @@ async function ejecutarSemilla(): Promise<void> {
     where: { correo: 'supervisor@inmobiliaria.bo' },
     update: {
       nombreCompleto: 'Andrea Vargas Torrez',
+      telefono: '+591 71548290',
       rol: RolUsuario.SUPERVISOR,
       activo: true,
     },
@@ -121,6 +152,7 @@ async function ejecutarSemilla(): Promise<void> {
       id: '10000000-0000-4000-8000-000000000001',
       nombreCompleto: 'Andrea Vargas Torrez',
       correo: 'supervisor@inmobiliaria.bo',
+      telefono: '+591 71548290',
       contrasenaHash: hashSupervisor,
       rol: RolUsuario.SUPERVISOR,
       activo: true,
@@ -131,6 +163,7 @@ async function ejecutarSemilla(): Promise<void> {
     where: { correo: 'agente.carlos@inmobiliaria.bo' },
     update: {
       nombreCompleto: 'Carlos Mendoza Rojas',
+      telefono: '+591 72045618',
       rol: RolUsuario.AGENTE,
       activo: true,
     },
@@ -138,6 +171,7 @@ async function ejecutarSemilla(): Promise<void> {
       id: '10000000-0000-4000-8000-000000000002',
       nombreCompleto: 'Carlos Mendoza Rojas',
       correo: 'agente.carlos@inmobiliaria.bo',
+      telefono: '+591 72045618',
       contrasenaHash: hashAgente,
       rol: RolUsuario.AGENTE,
       activo: true,
@@ -148,6 +182,7 @@ async function ejecutarSemilla(): Promise<void> {
     where: { correo: 'agente.lucia@inmobiliaria.bo' },
     update: {
       nombreCompleto: 'Lucía Quispe Mamani',
+      telefono: '+591 76491205',
       rol: RolUsuario.AGENTE,
       activo: true,
     },
@@ -155,6 +190,7 @@ async function ejecutarSemilla(): Promise<void> {
       id: '10000000-0000-4000-8000-000000000003',
       nombreCompleto: 'Lucía Quispe Mamani',
       correo: 'agente.lucia@inmobiliaria.bo',
+      telefono: '+591 76491205',
       contrasenaHash: hashAgente,
       rol: RolUsuario.AGENTE,
       activo: true,

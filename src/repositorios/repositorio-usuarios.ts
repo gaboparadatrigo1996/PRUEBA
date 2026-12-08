@@ -60,6 +60,7 @@ export async function listarUsuariosConConteoBd(): Promise<UsuarioGestionDto[]> 
       id: true,
       nombreCompleto: true,
       correo: true,
+      telefono: true,
       rol: true,
       activo: true,
       creadoEn: true,
@@ -77,6 +78,7 @@ export async function listarUsuariosConConteoBd(): Promise<UsuarioGestionDto[]> 
     id: u.id,
     nombreCompleto: u.nombreCompleto,
     correo: u.correo,
+    telefono: u.telefono,
     rol: u.rol,
     activo: u.activo,
     creadoEn: u.creadoEn.toISOString(),
@@ -97,6 +99,7 @@ export async function contarSupervisoresActivosBd(): Promise<number> {
 export async function crearUsuarioBd(datos: {
   nombreCompleto: string;
   correo: string;
+  telefono: string | null;
   contrasenaHash: string;
   rol: RolUsuario;
 }): Promise<UsuarioGestionDto> {
@@ -104,6 +107,7 @@ export async function crearUsuarioBd(datos: {
     data: {
       nombreCompleto: datos.nombreCompleto,
       correo: datos.correo,
+      telefono: datos.telefono,
       contrasenaHash: datos.contrasenaHash,
       rol: datos.rol,
       activo: true,
@@ -112,6 +116,7 @@ export async function crearUsuarioBd(datos: {
       id: true,
       nombreCompleto: true,
       correo: true,
+      telefono: true,
       rol: true,
       activo: true,
       creadoEn: true,
@@ -122,6 +127,7 @@ export async function crearUsuarioBd(datos: {
     id: creado.id,
     nombreCompleto: creado.nombreCompleto,
     correo: creado.correo,
+    telefono: creado.telefono,
     rol: creado.rol,
     activo: creado.activo,
     creadoEn: creado.creadoEn.toISOString(),
@@ -134,6 +140,7 @@ export async function actualizarUsuarioBd(
   id: string,
   datos: {
     nombreCompleto?: string;
+    telefono?: string | null;
     rol?: RolUsuario;
     activo?: boolean;
     contrasenaHash?: string;
@@ -146,6 +153,7 @@ export async function actualizarUsuarioBd(
       id: true,
       nombreCompleto: true,
       correo: true,
+      telefono: true,
       rol: true,
       activo: true,
       creadoEn: true,
@@ -162,6 +170,7 @@ export async function actualizarUsuarioBd(
     id: actualizado.id,
     nombreCompleto: actualizado.nombreCompleto,
     correo: actualizado.correo,
+    telefono: actualizado.telefono,
     rol: actualizado.rol,
     activo: actualizado.activo,
     creadoEn: actualizado.creadoEn.toISOString(),

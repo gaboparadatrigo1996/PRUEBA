@@ -38,7 +38,7 @@ La aplicación contempla **tres perfiles** diferenciados y **no cuenta con regis
 
 - Explora el portal público en `/propiedades` (raíz `/` redirige automáticamente) donde **únicamente** se muestran propiedades en estado `APROBADA`.
 - Busca por texto (título, ciudad o zona), filtra por categoría desde la base de datos y navega con parámetros URL compartibles y paginación.
-- Consulta la ficha completa en `/propiedades/[id]` con imagen principal (o marcador editorial si no posee fotografía), precio en USD, equivalente oficial en bolivianos, tipo de cambio aplicado, fecha de publicación y agente a cargo. Cualquier propiedad no aprobada devuelve `404`.
+- Consulta la ficha completa en `/propiedades/[id]` con imagen principal (o marcador editorial si no posee fotografía), precio en USD, equivalente oficial en bolivianos, tipo de cambio aplicado, fecha de publicación y contacto directo con el agente a cargo (**WhatsApp con mensaje prellenado, llamada telefónica y correo electrónico**). Cualquier propiedad no aprobada devuelve `404`.
 
 ### 2. Agente inmobiliario (`AGENTE`)
 
@@ -70,11 +70,11 @@ BORRADOR ──(Agente envía)──► EN_REVISION ──(Supervisor aprueba)�
 
 Al ejecutar `pnpm semilla` (idempotente) se cargan **3 usuarios**, **6 categorías**, **13 propiedades** realistas en ciudades de Bolivia (7 aprobadas, 2 en revisión, 2 devueltas con observaciones y 2 en borrador), **9 revisiones** y **1 cotización oficial**:
 
-| Rol        | Nombre completo      | Correo electrónico              | Contraseña        |
-| ---------- | -------------------- | ------------------------------- | ----------------- |
-| Supervisor | Andrea Vargas Torrez | `supervisor@inmobiliaria.bo`    | `Supervisor2026!` |
-| Agente 1   | Carlos Mendoza Rojas | `agente.carlos@inmobiliaria.bo` | `Agente2026!`     |
-| Agente 2   | Lucía Quispe Mamani  | `agente.lucia@inmobiliaria.bo`  | `Agente2026!`     |
+| Rol        | Nombre completo      | Correo electrónico              | Teléfono / WhatsApp | Contraseña        |
+| ---------- | -------------------- | ------------------------------- | ------------------- | ----------------- |
+| Supervisor | Andrea Vargas Torrez | `supervisor@inmobiliaria.bo`    | `+591 7154 8290`    | `Supervisor2026!` |
+| Agente 1   | Carlos Mendoza Rojas | `agente.carlos@inmobiliaria.bo` | `+591 7204 5618`    | `Agente2026!`     |
+| Agente 2   | Lucía Quispe Mamani  | `agente.lucia@inmobiliaria.bo`  | `+591 7649 1205`    | `Agente2026!`     |
 
 ---
 
@@ -88,7 +88,7 @@ Al ejecutar `pnpm semilla` (idempotente) se cargan **3 usuarios**, **6 categorí
 | **Validación**               | **Zod 4**                                                               | Fuente única de verdad para formularios del cliente, entradas HTTP (`body`, `params`, `query`), variables de entorno al arranque y respuesta JSON de la API externa BCB.                              |
 | **Estilos e interfaz**       | **Tailwind CSS 4** + componentes propios + **Modern Web Guidance**      | Sistema de diseño editorial propio (paleta travertino, esmeralda `#163832` y terracota `#9a4a1c`, tipografía _Fraunces_ + _Plus Jakarta Sans_) con accesibilidad WCAG AA.                             |
 | **Almacenamiento de imagen** | **Dual: URL HTTPS o subida validada (disco local / Vercel Blob)**       | Encapsulado en `servicio-almacenamiento.ts` con validación de _magic bytes_. En local persiste en `DIRECTORIO_SUBIDAS` (`/api/archivos/[nombre]`); en producción usa **Vercel Blob** (CDN HTTPS).     |
-| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 26 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
+| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 27 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
 | **Despliegue**               | **Vercel** + **Neon PostgreSQL** + **Vercel Blob**                      | Despliegue continuo desde GitHub con HTTPS automático (`Secure` cookies), PostgreSQL 16 gestionado en Neon (migraciones y semilla inicial vía `vercel.json`) y almacenamiento de objetos persistente. |
 
 ---
@@ -139,6 +139,7 @@ erDiagram
         uuid id PK
         varchar nombre_completo
         varchar correo UK
+        varchar telefono
         varchar contrasena_hash
         rol_usuario rol
         boolean activo
@@ -241,7 +242,7 @@ Durante el desarrollo se utilizó un flujo asistido por IA de forma transparente
 - **Cómo se verificaron todos los resultados:**
   - **Verificación real de contratos externos:** antes de codificar el servicio de tipo de cambio se consultó en vivo `https://apibcb.cucu.bo/api/v1/tc/oficial` para ajustar el esquema Zod al formato real `tc_oficial`.
   - **Compilación y análisis estático:** `pnpm formato:verificar`, `pnpm tipos` (`tsc --noEmit` estricto), `pnpm lint` (prohibiendo `any`) y `pnpm build` ejecutados al cierre de cada fase.
-  - **Pruebas automatizadas (`pnpm pruebas`):** 26 pruebas en Vitest sobre máquina de estados (todas las transiciones, edición de publicadas y permisos por rol), servicio BCB (con mocks de reintento, respaldo y 503), validaciones Zod (incluyendo gestión interna de usuarios y categorías), JWT, autorización por rol, _magic bytes_ y límite de intentos.
+  - **Pruebas automatizadas (`pnpm pruebas`):** 27 pruebas en Vitest sobre máquina de estados (todas las transiciones, edición de publicadas y permisos por rol), servicio BCB (con mocks de reintento, respaldo y 503), validaciones Zod (incluyendo gestión interna de usuarios, teléfonos de contacto y categorías), JWT, autorización por rol, _magic bytes_ y límite de intentos.
   - **Pruebas de extremo a extremo y seguridad en vivo:** peticiones `curl` y recorridos en Chromium verificando 401/403/404/409, anti-IDOR entre agentes, revocación inmediata al desactivar cuentas, rechazo CSRF por origen cruzado, inspección visual de capturas y clonado limpio desde cero siguiendo `INSTALL.md`.
 
 ---

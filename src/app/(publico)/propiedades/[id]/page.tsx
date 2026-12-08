@@ -2,8 +2,11 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  Mail,
   MapPin,
+  MessageCircle,
   Pencil,
+  Phone,
   ShieldCheck,
   TrendingUp,
   User,
@@ -15,9 +18,13 @@ import { notFound } from 'next/navigation';
 import { GaleriaPropiedad } from '@/componentes/propiedades/galeria-propiedad';
 import { InsigniaCategoria } from '@/componentes/ui/insignia-estado';
 import {
+  construirEnlaceCorreoContacto,
+  construirEnlaceTelefono,
+  construirEnlaceWhatsapp,
   formatearFechaPublicacion,
   formatearPrecioBob,
   formatearPrecioUsd,
+  formatearTelefonoMostrar,
   formatearUbicacion,
 } from '@/librerias/formato';
 import { obtenerSesion } from '@/librerias/sesion';
@@ -78,6 +85,16 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
 
   const esAgentePropietario = sesion?.rol === 'AGENTE' && sesion.id === propiedad.agente.id;
   const esSupervisor = sesion?.rol === 'SUPERVISOR';
+
+  const telefonoAgenteMostrar = formatearTelefonoMostrar(propiedad.agente.telefono);
+  const mensajeWhatsapp = `Hola ${propiedad.agente.nombreCompleto}, estoy interesado en la propiedad «${propiedad.titulo}» en ${propiedad.zona}, ${propiedad.ciudad} (${formatearPrecioUsd(propiedad.precioUsd)}). ¿Podría brindarme más información?`;
+  const enlaceWhatsapp = construirEnlaceWhatsapp(propiedad.agente.telefono, mensajeWhatsapp);
+  const enlaceTelefono = construirEnlaceTelefono(propiedad.agente.telefono);
+  const enlaceCorreo = construirEnlaceCorreoContacto(
+    propiedad.agente.correo,
+    `Consulta sobre propiedad: ${propiedad.titulo}`,
+    `Hola ${propiedad.agente.nombreCompleto},\n\nEstoy interesado en la propiedad «${propiedad.titulo}» ubicada en ${propiedad.zona}, ${propiedad.ciudad} (${formatearPrecioUsd(propiedad.precioUsd)}).\n\n¿Podría indicarme disponibilidad para coordinar más detalles o una visita?\n\nMuchas gracias.`
+  );
 
   return (
     <main
@@ -254,7 +271,59 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
                 <p className="text-xs text-[#d6e4df]">Agente verificado · InmoAndes Bolivia</p>
               </div>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-[#d6e4df]">
+            <div className="mt-4 space-y-2 rounded-2xl border border-white/15 bg-white/10 p-3.5 text-xs text-[#f8f6f1]">
+              {telefonoAgenteMostrar ? (
+                <p className="flex items-center gap-2">
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#f3b58c]" aria-hidden="true" />
+                  <span className="font-medium tabular-nums">{telefonoAgenteMostrar}</span>
+                </p>
+              ) : null}
+              <p className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-[#f3b58c]" aria-hidden="true" />
+                <span className="break-all text-[#e5efeb]">{propiedad.agente.correo}</span>
+              </p>
+            </div>
+
+            <div className="mt-4 space-y-2.5">
+              {enlaceWhatsapp ? (
+                <a
+                  href={enlaceWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl bg-[#25d366] px-4 py-2.5 text-sm font-semibold text-[#052e16] transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Contactar por WhatsApp</span>
+                  <span className="sr-only"> (se abre en una nueva pestaña)</span>
+                </a>
+              ) : null}
+
+              <div
+                className={
+                  enlaceTelefono ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2' : 'grid grid-cols-1'
+                }
+              >
+                {enlaceTelefono ? (
+                  <a
+                    href={enlaceTelefono}
+                    className="inline-flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Llamar</span>
+                  </a>
+                ) : null}
+
+                <a
+                  href={enlaceCorreo}
+                  className="inline-flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Enviar correo</span>
+                </a>
+              </div>
+            </div>
+
+            <p className="mt-4 border-t border-white/15 pt-4 text-xs leading-relaxed text-[#d6e4df]">
               Esta ficha fue revisada y aprobada por el equipo de supervisión antes de su
               publicación en el portal.
             </p>

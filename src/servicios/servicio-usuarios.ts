@@ -33,6 +33,7 @@ export async function crearUsuarioPorSupervisor(
   return crearUsuarioBd({
     nombreCompleto: datos.nombreCompleto,
     correo: datos.correo,
+    telefono: datos.telefono ?? null,
     contrasenaHash,
     rol: datos.rol,
   });
@@ -76,6 +77,7 @@ export async function actualizarUsuarioPorSupervisor(
 
   return actualizarUsuarioBd(usuarioId, {
     ...(datos.nombreCompleto !== undefined ? { nombreCompleto: datos.nombreCompleto } : {}),
+    ...(datos.telefono !== undefined ? { telefono: datos.telefono } : {}),
     ...(datos.rol !== undefined ? { rol: datos.rol } : {}),
     ...(datos.activo !== undefined ? { activo: datos.activo } : {}),
     ...(contrasenaHash !== undefined ? { contrasenaHash } : {}),
