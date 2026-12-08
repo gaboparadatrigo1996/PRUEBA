@@ -67,6 +67,18 @@ export async function middleware(solicitud: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === '/api-docs' || pathname.startsWith('/api-docs/')) {
+    if (!sesion) {
+      const urlIngreso = new URL('/ingresar', solicitud.url);
+      urlIngreso.searchParams.set('siguiente', `${pathname}${search}`);
+      return NextResponse.redirect(urlIngreso);
+    }
+
+    if (sesion.rol !== 'SUPERVISOR') {
+      return NextResponse.rewrite(new URL('/acceso-denegado', solicitud.url), { status: 403 });
+    }
+  }
+
   if (pathname === '/panel' || pathname.startsWith('/panel/')) {
     if (!sesion) {
       const urlIngreso = new URL('/ingresar', solicitud.url);
@@ -95,5 +107,5 @@ export async function middleware(solicitud: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/:path*', '/panel', '/panel/:path*', '/ingresar'],
+  matcher: ['/api/:path*', '/api-docs', '/api-docs/:path*', '/panel', '/panel/:path*', '/ingresar'],
 };
