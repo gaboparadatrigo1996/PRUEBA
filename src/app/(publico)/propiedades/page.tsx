@@ -1,4 +1,4 @@
-import { Building2, CheckCircle2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -64,11 +64,7 @@ export default async function PaginaPropiedadesPublicas({
       <section className="transicion-entrada mb-7 border-b border-[#dfd9ce] pb-7 sm:mb-9 sm:pb-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#9a4a1c] uppercase">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#163832]" aria-hidden="true" />
-              <span>Catálogo oficial verificado · Bolivia</span>
-            </p>
-            <h1 className="mt-3 font-serif text-3xl leading-[1.12] font-semibold tracking-tight text-[#1c1917] sm:text-4xl lg:text-[2.95rem]">
+            <h1 className="font-serif text-3xl leading-[1.12] font-semibold tracking-tight text-[#1c1917] sm:text-4xl lg:text-[2.95rem]">
               Propiedades seleccionadas <span className="text-[#163832]">en toda Bolivia</span>
             </h1>
             <p className="mt-3.5 max-w-[60ch] text-base leading-relaxed text-[#57534e]">
