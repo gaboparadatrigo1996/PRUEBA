@@ -7,6 +7,7 @@ import { esquemaCrearCategoria } from '@/validaciones/categorias';
 import { esquemaIdUuid, esquemaNombreArchivoSeguro } from '@/validaciones/comunes';
 import { esquemaCrearPropiedad, esquemaImagenesGaleria } from '@/validaciones/propiedades';
 import { esquemaDevolverPropiedad } from '@/validaciones/revisiones';
+import { esquemaActualizarUsuario, esquemaCrearUsuario } from '@/validaciones/usuarios';
 
 const PROPIEDAD_BASE_VALIDA = {
   titulo: 'Casa moderna de tres dormitorios en Calacoto',
@@ -149,5 +150,30 @@ describe('Validaciones Zod compartidas', () => {
         'https://a.bo/7.jpg',
       ]).success
     ).toBe(false);
+  });
+
+  it('valida alta y actualización interna de agentes/supervisores con fortaleza de contraseña', () => {
+    expect(
+      esquemaCrearUsuario.safeParse({
+        nombreCompleto: 'Valeria Morales',
+        correo: 'valeria@inmobiliaria.bo',
+        contrasena: 'debil',
+        rol: 'AGENTE',
+      }).success
+    ).toBe(false);
+
+    const usuarioOk = esquemaCrearUsuario.safeParse({
+      nombreCompleto: '  Valeria Morales  ',
+      correo: '  VALERIA@Inmobiliaria.BO ',
+      contrasena: 'Agente2026!',
+    });
+    expect(usuarioOk.success).toBe(true);
+    if (usuarioOk.success) {
+      expect(usuarioOk.data.rol).toBe('AGENTE');
+      expect(usuarioOk.data.correo).toBe('valeria@inmobiliaria.bo');
+    }
+
+    expect(esquemaActualizarUsuario.safeParse({}).success).toBe(false);
+    expect(esquemaActualizarUsuario.safeParse({ activo: false }).success).toBe(true);
   });
 });

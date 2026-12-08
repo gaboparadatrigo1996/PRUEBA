@@ -42,6 +42,17 @@ export interface CategoriaConConteoDto extends CategoriaDto {
   totalPropiedades: number;
 }
 
+export interface UsuarioGestionDto {
+  id: string;
+  nombreCompleto: string;
+  correo: string;
+  rol: RolUsuario;
+  activo: boolean;
+  creadoEn: string;
+  totalPropiedades: number;
+  totalRevisiones: number;
+}
+
 export interface RevisionResumenDto {
   id: string;
   decision: DecisionRevision;
