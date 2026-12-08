@@ -100,10 +100,10 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
     <main
       id="contenido-principal"
       tabIndex={-1}
-      className="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:py-12"
+      className="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:pt-8 lg:pb-4"
     >
       {/* Migas de pan accesibles (Modern Web Guidance) */}
-      <nav aria-label="Migas de pan" className="ruta-migas mb-6 text-sm text-[#57534e]">
+      <nav aria-label="Migas de pan" className="ruta-migas mb-5 text-sm text-[#57534e]">
         <ol className="flex flex-wrap items-center">
           <li>
             <Link
@@ -197,38 +197,43 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
         </article>
 
         {/* Columna lateral fija: precios USD/Bs, detalle cambiario y agente a cargo */}
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+        <aside className="columna-lateral-propiedad space-y-3 lg:sticky lg:top-[5.25rem] lg:col-span-4 lg:-mx-2 lg:max-h-[calc(100dvh-5.75rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-1.5">
           <section
             aria-label="Resumen de precio y tipo de cambio"
-            className="rounded-3xl border border-[#d6d3cd] bg-white p-6 shadow-sm"
+            className="rounded-3xl border border-[#d6d3cd] bg-white p-5 shadow-sm lg:p-4"
           >
-            <p className="text-xs font-semibold tracking-wider text-[#9a4a1c] uppercase">
-              Valor de la propiedad
-            </p>
-
-            <div className="mt-3">
-              <p className="text-xs font-medium text-[#57534e]">Precio en dólares (USD)</p>
-              <p className="mt-0.5 font-serif text-3xl font-bold text-[#163832] tabular-nums">
-                {formatearPrecioUsd(propiedad.precioUsd)}
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-[11px] font-semibold tracking-wider text-[#9a4a1c] uppercase">
+                Valor de la propiedad
               </p>
+              <p className="text-[11px] font-medium text-[#57534e]">Precio en USD</p>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[#e7e2d9] bg-[#faf8f4] p-4">
-              <p className="text-xs font-medium text-[#57534e]">Equivalente en bolivianos (BOB)</p>
-              <p className="mt-0.5 text-2xl font-bold text-[#9a4a1c] tabular-nums">
+            <p className="mt-1 font-serif text-[1.75rem] leading-tight font-bold text-[#163832] tabular-nums">
+              {formatearPrecioUsd(propiedad.precioUsd)}
+            </p>
+
+            <div className="mt-2.5 rounded-2xl border border-[#e7e2d9] bg-[#faf8f4] px-3.5 py-2.5">
+              <p className="text-[11px] font-medium text-[#57534e]">
+                Equivalente en bolivianos (BOB)
+              </p>
+              <p className="mt-0.5 text-xl leading-tight font-bold text-[#9a4a1c] tabular-nums">
                 {formatearPrecioBob(propiedad.precioBob)}
               </p>
-              <div className="mt-3 flex items-start gap-2 border-t border-[#e7e2d9] pt-3 text-xs text-[#57534e]">
-                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#163832]" aria-hidden="true" />
+              <div className="mt-2 flex items-start gap-2 border-t border-[#e7e2d9] pt-2 text-[11px] leading-snug text-[#57534e]">
+                <TrendingUp
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#163832]"
+                  aria-hidden="true"
+                />
                 <div>
                   <p>
-                    Tipo de cambio oficial aplicado:{' '}
+                    TC oficial BCB:{' '}
                     <strong className="font-semibold text-[#1c1917] tabular-nums">
                       1 USD = Bs {propiedad.tipoCambioAplicado.toFixed(4)}
                     </strong>
                   </p>
                   <p className="mt-0.5">
-                    Referencia BCB:{' '}
+                    Referencia:{' '}
                     <time dateTime={propiedad.fechaTipoCambio}>
                       {formatearFechaPublicacion(propiedad.fechaTipoCambio)}
                     </time>
@@ -237,7 +242,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
               </div>
             </div>
 
-            <dl className="mt-5 space-y-3 border-t border-[#ece7de] pt-5 text-sm">
+            <dl className="mt-3 space-y-1 border-t border-[#ece7de] pt-2.5 text-[13px]">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[#57534e]">Categoría</dt>
                 <dd className="font-semibold text-[#1c1917]">{propiedad.categoria.nombre}</dd>
@@ -255,23 +260,23 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
 
           <section
             aria-label="Agente inmobiliario a cargo"
-            className="rounded-3xl border border-[#d6d3cd] bg-[#163832] p-6 text-[#f8f6f1] shadow-sm"
+            className="rounded-3xl border border-[#d6d3cd] bg-[#163832] p-5 text-[#f8f6f1] shadow-sm lg:p-4"
           >
-            <p className="text-xs font-semibold tracking-wider text-[#f3b58c] uppercase">
+            <p className="text-[11px] font-semibold tracking-wider text-[#f3b58c] uppercase">
               Agente a cargo
             </p>
-            <div className="mt-3 flex items-center gap-3.5">
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white">
-                <User className="h-6 w-6" aria-hidden="true" />
+            <div className="mt-2 flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                <User className="h-5 w-5" aria-hidden="true" />
               </span>
-              <div>
-                <p className="font-serif text-lg font-semibold text-white">
+              <div className="min-w-0">
+                <p className="truncate font-serif text-base leading-snug font-semibold text-white">
                   {propiedad.agente.nombreCompleto}
                 </p>
-                <p className="text-xs text-[#d6e4df]">Agente verificado · InmoAndes Bolivia</p>
+                <p className="text-[11px] text-[#d6e4df]">Agente verificado · InmoAndes Bolivia</p>
               </div>
             </div>
-            <div className="mt-4 space-y-2 rounded-2xl border border-white/15 bg-white/10 p-3.5 text-xs text-[#f8f6f1]">
+            <div className="mt-2.5 space-y-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-[#f8f6f1]">
               {telefonoAgenteMostrar ? (
                 <p className="flex items-center gap-2">
                   <Phone className="h-3.5 w-3.5 shrink-0 text-[#f3b58c]" aria-hidden="true" />
@@ -284,13 +289,13 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
               </p>
             </div>
 
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-2.5 space-y-1.5">
               {enlaceWhatsapp ? (
                 <a
                   href={enlaceWhatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl bg-[#25d366] px-4 py-2.5 text-sm font-semibold text-[#052e16] transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
+                  className="inline-flex min-h-[2.5rem] w-full items-center justify-center gap-2 rounded-xl bg-[#25d366] px-4 py-2 text-sm font-semibold text-[#052e16] transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Contactar por WhatsApp</span>
@@ -298,15 +303,11 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
                 </a>
               ) : null}
 
-              <div
-                className={
-                  enlaceTelefono ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2' : 'grid grid-cols-1'
-                }
-              >
+              <div className={enlaceTelefono ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'}>
                 {enlaceTelefono ? (
                   <a
                     href={enlaceTelefono}
-                    className="inline-flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
+                    className="inline-flex min-h-[2.375rem] w-full items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Llamar</span>
@@ -315,7 +316,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
 
                 <a
                   href={enlaceCorreo}
-                  className="inline-flex min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
+                  className="inline-flex min-h-[2.375rem] w-full items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3b58c]"
                 >
                   <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Enviar correo</span>
@@ -323,7 +324,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
               </div>
             </div>
 
-            <p className="mt-4 border-t border-white/15 pt-4 text-xs leading-relaxed text-[#d6e4df]">
+            <p className="mt-2.5 border-t border-white/15 pt-2 text-[11px] leading-snug text-[#d6e4df]">
               Esta ficha fue revisada y aprobada por el equipo de supervisión antes de su
               publicación en el portal.
             </p>
@@ -331,7 +332,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
             {esAgentePropietario ? (
               <Link
                 href={`/panel/agente/${propiedad.id}/editar`}
-                className="mt-4 inline-flex min-h-[2.625rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
+                className="mt-2.5 inline-flex min-h-[2.375rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-1.5 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Editar mi propiedad</span>
@@ -341,7 +342,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
             {esSupervisor ? (
               <Link
                 href={`/panel/supervisor/${propiedad.id}?vista=historial`}
-                className="mt-4 inline-flex min-h-[2.625rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
+                className="mt-2.5 inline-flex min-h-[2.375rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-1.5 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Gestionar o eliminar en panel</span>

@@ -194,6 +194,35 @@ dialog::backdrop {
   scrollbar-color: rgb(120 113 108 / 0.35) transparent;
 }
 
+/* Barra de desplazamiento sutil y accesible para la columna lateral fija de detalle (Modern Web Guidance) */
+.columna-lateral-propiedad {
+  --barra-desplazamiento-pulgar: #78716c;
+  --barra-desplazamiento-carril: transparent;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--barra-desplazamiento-pulgar) var(--barra-desplazamiento-carril);
+}
+
+@supports not (scrollbar-color: auto) {
+  .columna-lateral-propiedad {
+    scrollbar-width: auto;
+  }
+
+  .columna-lateral-propiedad::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .columna-lateral-propiedad::-webkit-scrollbar-thumb {
+    background: var(--barra-desplazamiento-pulgar);
+    border-radius: 9999px;
+  }
+
+  .columna-lateral-propiedad::-webkit-scrollbar-track {
+    background: var(--barra-desplazamiento-carril);
+  }
+}
+
 /* Transición fluida para la cápsula deslizante, selectores y modales solo cuando no hay reducción de movimiento */
 @media (prefers-reduced-motion: no-preference) {
   .capsula-deslizante-activa {
