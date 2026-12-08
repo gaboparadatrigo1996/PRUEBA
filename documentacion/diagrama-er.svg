@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-label="Diagrama Entidad-Relación del Portal Inmobiliario">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 975" width="1280" height="975" role="img" aria-label="Diagrama Entidad-Relación del Portal Inmobiliario">
   <defs>
     <style>
       .titulo-doc { font: 700 22px system-ui, -apple-system, sans-serif; fill: #1c1917; }
@@ -19,7 +19,7 @@
   </defs>
 
   <!-- Fondo -->
-  <rect width="1280" height="860" fill="#faf8f5" />
+  <rect width="1280" height="975" fill="#faf8f5" />
 
   <!-- Encabezado -->
   <text x="40" y="46" class="titulo-doc">Diagrama Entidad-Relación — Portal Inmobiliario Full Stack</text>
@@ -40,13 +40,19 @@
     <circle cx="426" cy="335" r="4" fill="#faf8f5" />
 
     <!-- propiedades (1) -> revisiones (N) [propiedad_id] -->
-    <path d="M 825 265 L 915 265" />
-    <line x1="837" y1="258" x2="837" y2="272" />
-    <path d="M 902 258 L 915 265 L 902 272" />
-    <circle cx="896" cy="265" r="4" fill="#faf8f5" />
+    <path d="M 825 220 L 915 220" />
+    <line x1="837" y1="213" x2="837" y2="227" />
+    <path d="M 902 213 L 915 220 L 902 227" />
+    <circle cx="896" cy="220" r="4" fill="#faf8f5" />
+
+    <!-- propiedades (1) -> imagenes_propiedad (N) [propiedad_id] -->
+    <path d="M 825 435 L 915 435" />
+    <line x1="837" y1="428" x2="837" y2="442" />
+    <path d="M 902 428 L 915 435 L 902 442" />
+    <circle cx="896" cy="435" r="4" fill="#faf8f5" />
 
     <!-- usuarios (1) -> revisiones (N) [supervisor_id] -->
-    <path d="M 195 100 L 195 82 L 1075 82 L 1075 110" stroke="#1e3a34" stroke-dasharray="6 4" />
+    <path d="M 195 105 L 195 82 L 1075 82 L 1075 110" stroke="#1e3a34" stroke-dasharray="6 4" />
     <line x1="188" y1="92" x2="202" y2="92" stroke="#1e3a34" />
     <path d="M 1068 97 L 1075 110 L 1082 97" stroke="#1e3a34" />
   </g>
@@ -58,15 +64,18 @@
   <rect x="356" y="420" width="84" height="19" rx="4" fill="#faf8f5" />
   <text x="398" y="433" text-anchor="middle" class="etiqueta-rel">clasifica (1:N)</text>
 
-  <rect x="830" y="238" width="80" height="19" rx="4" fill="#faf8f5" />
-  <text x="870" y="251" text-anchor="middle" class="etiqueta-rel">historial (1:N)</text>
+  <rect x="830" y="193" width="80" height="19" rx="4" fill="#faf8f5" />
+  <text x="870" y="206" text-anchor="middle" class="etiqueta-rel">historial (1:N)</text>
+
+  <rect x="830" y="408" width="80" height="19" rx="4" fill="#faf8f5" />
+  <text x="870" y="421" text-anchor="middle" class="etiqueta-rel">galería (1:N)</text>
 
   <rect x="570" y="72" width="160" height="19" rx="4" fill="#faf8f5" />
   <text x="650" y="85" text-anchor="middle" class="etiqueta-rel">dictamina supervisor (1:N)</text>
 
   <!-- TABLA 1: usuarios -->
   <g transform="translate(40, 105)" filter="url(#sombra)">
-    <rect width="310" height="270" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <rect width="310" height="296" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
     <path d="M 0 10 Q 0 0 10 0 L 300 0 Q 310 0 310 10 L 310 40 L 0 40 Z" fill="#1e3a34" />
     <text x="16" y="25" class="tabla-titulo">usuarios</text>
 
@@ -84,20 +93,23 @@
       <text x="34" y="52" class="campo-nombre">correo</text>
       <text x="282" y="52" text-anchor="end" class="campo-tipo">varchar(180)</text>
 
-      <text x="34" y="78" class="campo-nombre">contrasena_hash</text>
-      <text x="282" y="78" text-anchor="end" class="campo-tipo">varchar(255)</text>
+      <text x="34" y="78" class="campo-nombre">telefono</text>
+      <text x="282" y="78" text-anchor="end" class="campo-tipo">varchar(30)?</text>
 
-      <text x="34" y="104" class="campo-nombre">rol</text>
-      <text x="282" y="104" text-anchor="end" class="campo-tipo">rol_usuario</text>
+      <text x="34" y="104" class="campo-nombre">contrasena_hash</text>
+      <text x="282" y="104" text-anchor="end" class="campo-tipo">varchar(255)</text>
 
-      <text x="34" y="130" class="campo-nombre">activo</text>
-      <text x="282" y="130" text-anchor="end" class="campo-tipo">boolean</text>
+      <text x="34" y="130" class="campo-nombre">rol</text>
+      <text x="282" y="130" text-anchor="end" class="campo-tipo">rol_usuario</text>
 
-      <text x="34" y="156" class="campo-nombre">creado_en</text>
-      <text x="282" y="156" text-anchor="end" class="campo-tipo">timestamp</text>
+      <text x="34" y="156" class="campo-nombre">activo</text>
+      <text x="282" y="156" text-anchor="end" class="campo-tipo">boolean</text>
 
-      <text x="34" y="182" class="campo-nombre">actualizado_en</text>
+      <text x="34" y="182" class="campo-nombre">creado_en</text>
       <text x="282" y="182" text-anchor="end" class="campo-tipo">timestamp</text>
+
+      <text x="34" y="208" class="campo-nombre">actualizado_en</text>
+      <text x="282" y="208" text-anchor="end" class="campo-tipo">timestamp</text>
     </g>
   </g>
 
@@ -194,7 +206,7 @@
 
   <!-- TABLA 4: revisiones -->
   <g transform="translate(915, 110)" filter="url(#sombra)">
-    <rect width="325" height="225" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <rect width="325" height="210" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
     <path d="M 0 10 Q 0 0 10 0 L 315 0 Q 325 0 325 10 L 325 40 L 0 40 Z" fill="#1e3a34" />
     <text x="16" y="25" class="tabla-titulo">revisiones</text>
 
@@ -225,8 +237,36 @@
     </g>
   </g>
 
-  <!-- TABLA 5: tipos_cambio_oficiales -->
-  <g transform="translate(915, 380)" filter="url(#sombra)">
+  <!-- TABLA 5: imagenes_propiedad -->
+  <g transform="translate(915, 345)" filter="url(#sombra)">
+    <rect width="325" height="184" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
+    <path d="M 0 10 Q 0 0 10 0 L 315 0 Q 325 0 325 10 L 325 40 L 0 40 Z" fill="#1e3a34" />
+    <text x="16" y="25" class="tabla-titulo">imagenes_propiedad</text>
+
+    <g transform="translate(14, 62)">
+      <rect x="0" y="-12" width="26" height="16" rx="3" fill="#fef3c7" />
+      <text x="13" y="0" text-anchor="middle" class="badge-pk">PK</text>
+      <text x="34" y="0" class="campo-nombre">id</text>
+      <text x="297" y="0" text-anchor="end" class="campo-tipo">uuid</text>
+
+      <rect x="0" y="14" width="26" height="16" rx="3" fill="#dbeafe" />
+      <text x="13" y="26" text-anchor="middle" class="badge-fk">FK</text>
+      <text x="34" y="26" class="campo-nombre">propiedad_id</text>
+      <text x="297" y="26" text-anchor="end" class="campo-tipo">uuid IDX</text>
+
+      <text x="34" y="52" class="campo-nombre">url</text>
+      <text x="297" y="52" text-anchor="end" class="campo-tipo">varchar(500)</text>
+
+      <text x="34" y="78" class="campo-nombre">orden</text>
+      <text x="297" y="78" text-anchor="end" class="campo-tipo">int IDX</text>
+
+      <text x="34" y="104" class="campo-nombre">creado_en</text>
+      <text x="297" y="104" text-anchor="end" class="campo-tipo">timestamp</text>
+    </g>
+  </g>
+
+  <!-- TABLA 6: tipos_cambio_oficiales -->
+  <g transform="translate(915, 555)" filter="url(#sombra)">
     <rect width="325" height="205" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5" />
     <path d="M 0 10 Q 0 0 10 0 L 315 0 Q 325 0 325 10 L 325 40 L 0 40 Z" fill="#334155" />
     <text x="16" y="25" class="tabla-titulo">tipos_cambio_oficiales</text>
@@ -255,20 +295,21 @@
   </g>
 
   <!-- Panel inferior de enums e integridad -->
-  <g transform="translate(40, 668)">
-    <rect width="1200" height="152" rx="10" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.5" />
+  <g transform="translate(40, 780)">
+    <rect width="1200" height="170" rx="10" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.5" />
     <text x="22" y="30" class="leyenda-titulo">Tipos ENUM en PostgreSQL (snake_case)</text>
     <text x="22" y="56" class="leyenda-texto">• rol_usuario        : AGENTE | SUPERVISOR</text>
     <text x="22" y="80" class="leyenda-texto">• estado_propiedad   : BORRADOR | EN_REVISION | DEVUELTA | APROBADA</text>
     <text x="22" y="104" class="leyenda-texto">• decision_revision  : APROBADA | DEVUELTA</text>
-    <text x="22" y="132" class="subtitulo-doc">Nota: El signo «?» indica columna nullable. IDX indica índice definido en prisma/schema.prisma.</text>
+    <text x="22" y="142" class="subtitulo-doc">Nota: El signo «?» indica columna nullable. IDX indica índice definido en prisma/schema.prisma.</text>
 
-    <line x1="620" y1="18" x2="620" y2="134" stroke="#e7e5e4" stroke-width="1" />
+    <line x1="600" y1="18" x2="600" y2="152" stroke="#e7e5e4" stroke-width="1" />
 
-    <text x="646" y="30" class="leyenda-titulo">Reglas de integridad y trazabilidad</text>
-    <text x="646" y="56" class="leyenda-texto">• propiedades.agente_id → usuarios.id (ON DELETE RESTRICT)</text>
-    <text x="646" y="80" class="leyenda-texto">• propiedades.categoria_id → categorias.id (ON DELETE RESTRICT)</text>
-    <text x="646" y="104" class="leyenda-texto">• revisiones.propiedad_id → propiedades.id (ON DELETE CASCADE)</text>
-    <text x="646" y="128" class="leyenda-texto">• revisiones.supervisor_id → usuarios.id (ON DELETE RESTRICT)</text>
+    <text x="626" y="30" class="leyenda-titulo">Reglas de integridad y trazabilidad</text>
+    <text x="626" y="56" class="leyenda-texto">• propiedades.agente_id → usuarios.id (ON DELETE RESTRICT)</text>
+    <text x="626" y="78" class="leyenda-texto">• propiedades.categoria_id → categorias.id (ON DELETE RESTRICT)</text>
+    <text x="626" y="100" class="leyenda-texto">• revisiones.propiedad_id → propiedades.id (ON DELETE CASCADE)</text>
+    <text x="626" y="122" class="leyenda-texto">• imagenes_propiedad.propiedad_id → propiedades.id (ON DELETE CASCADE)</text>
+    <text x="626" y="144" class="leyenda-texto">• revisiones.supervisor_id → usuarios.id (ON DELETE RESTRICT)</text>
   </g>
 </svg>
