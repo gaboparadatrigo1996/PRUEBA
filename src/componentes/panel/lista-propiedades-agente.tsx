@@ -48,6 +48,8 @@ interface PropiedadesListaAgente {
 const MENSAJES_AVISO: Record<string, string> = {
   creada: 'Propiedad creada correctamente en estado Borrador con su equivalente oficial en Bs.',
   actualizada: 'Los cambios de la propiedad se guardaron correctamente.',
+  reeditada:
+    'Cambios guardados. Como la propiedad estaba publicada, pasó a Borrador para pasar nuevamente por revisión antes de republicarse.',
   enviada: 'La propiedad fue enviada a revisión de supervisión.',
 };
 
@@ -404,14 +406,25 @@ export function ListaPropiedadesAgente({
                       ) : null}
 
                       {propiedad.estado === 'APROBADA' ? (
-                        <Link
-                          href={`/propiedades/${propiedad.id}`}
-                          aria-label={`Ver publicada en el portal: ${propiedad.titulo}`}
-                          className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-[#166534]/40 bg-[#f0fdf4] px-4 py-2 text-xs font-semibold text-[#166534] transition hover:bg-[#dcfce7]"
-                        >
-                          <span>Ver publicada en el portal</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
+                        <>
+                          <Link
+                            href={`/propiedades/${propiedad.id}`}
+                            aria-label={`Ver publicada en el portal: ${propiedad.titulo}`}
+                            className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-[#166534]/40 bg-[#f0fdf4] px-4 py-2 text-xs font-semibold text-[#166534] transition hover:bg-[#dcfce7]"
+                          >
+                            <span>Ver publicada en el portal</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+
+                          <Link
+                            href={`/panel/agente/${propiedad.id}/editar`}
+                            aria-label={`Editar propiedad publicada: ${propiedad.titulo}`}
+                            className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-xl border border-[#78716c] bg-white px-4 py-2 text-xs font-semibold text-[#1c1917] transition hover:border-[#163832] hover:bg-[#f1ede4]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Editar propiedad</span>
+                          </Link>
+                        </>
                       ) : null}
                     </div>
                   </div>

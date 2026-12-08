@@ -15,6 +15,7 @@ import { redirect } from 'next/navigation';
 
 import { EstadoVacio } from '@/componentes/compartidos/estado-vacio';
 import { Paginacion } from '@/componentes/compartidos/paginacion';
+import { BotonEliminarPropiedadSupervisor } from '@/componentes/panel/boton-eliminar-propiedad-supervisor';
 import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
 import { InsigniaCategoria, InsigniaEstado } from '@/componentes/ui/insignia-estado';
 import { PestanasCapsula } from '@/componentes/ui/pestanas-capsula';
@@ -45,6 +46,7 @@ interface PropiedadesPaginaSupervisor {
     vista?: string | string[];
     decision?: string | string[];
     pagina?: string | string[];
+    aviso?: string | string[];
   }>;
 }
 
@@ -62,6 +64,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
     obtenerPrimerParametroUrl(parametros.vista) === 'historial' ? 'historial' : 'pendientes';
   const decisionCruda = obtenerPrimerParametroUrl(parametros.decision);
   const paginaCruda = obtenerPrimerParametroUrl(parametros.pagina);
+  const aviso = obtenerPrimerParametroUrl(parametros.aviso);
 
   const validacion = esquemaFiltrosRevisiones.safeParse({
     decision: decisionCruda,
@@ -237,24 +240,32 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                     </p>
                   ) : null}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-3 pt-1 text-xs">
-                    <Link
-                      href={`/panel/supervisor/${registro.propiedad.id}`}
-                      aria-label={`Ver ficha completa: ${registro.propiedad.titulo}`}
-                      className="font-semibold text-[#163832] underline-offset-4 hover:underline"
-                    >
-                      Ver ficha completa
-                    </Link>
-                    {registro.propiedad.estado === 'APROBADA' ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-3">
                       <Link
-                        href={`/propiedades/${registro.propiedad.id}`}
-                        aria-label={`Ver en portal público: ${registro.propiedad.titulo}`}
-                        className="inline-flex items-center gap-1 font-semibold text-[#9a4a1c] underline-offset-4 hover:underline"
+                        href={`/panel/supervisor/${registro.propiedad.id}`}
+                        aria-label={`Ver ficha completa: ${registro.propiedad.titulo}`}
+                        className="font-semibold text-[#163832] underline-offset-4 hover:underline"
                       >
-                        <span>Ver en portal público</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        Ver ficha completa
                       </Link>
-                    ) : null}
+                      {registro.propiedad.estado === 'APROBADA' ? (
+                        <Link
+                          href={`/propiedades/${registro.propiedad.id}`}
+                          aria-label={`Ver en portal público: ${registro.propiedad.titulo}`}
+                          className="inline-flex items-center gap-1 font-semibold text-[#9a4a1c] underline-offset-4 hover:underline"
+                        >
+                          <span>Ver en portal público</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                    </div>
+
+                    <BotonEliminarPropiedadSupervisor
+                      propiedadId={registro.propiedad.id}
+                      tituloPropiedad={registro.propiedad.titulo}
+                      estadoPropiedad={registro.propiedad.estado}
+                    />
                   </div>
                 </article>
               );
@@ -301,6 +312,16 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
           <span>Ver historial ({resumen.aprobadasHistorial + resumen.devueltasHistorial})</span>
         </Link>
       </div>
+
+      {aviso === 'eliminada' ? (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-2xl border border-[#86efac] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>La propiedad y sus fotografías asociadas fueron eliminadas correctamente.</span>
+        </div>
+      ) : null}
 
       {/* Resumen de supervisión */}
       <section
@@ -409,7 +430,13 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                       </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-end border-t border-[#ece7de] pt-4">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece7de] pt-4">
+                      <BotonEliminarPropiedadSupervisor
+                        propiedadId={propiedad.id}
+                        tituloPropiedad={propiedad.titulo}
+                        estadoPropiedad={propiedad.estado}
+                      />
+
                       <Link
                         href={`/panel/supervisor/${propiedad.id}`}
                         aria-label={`Revisar propiedad: ${propiedad.titulo}`}

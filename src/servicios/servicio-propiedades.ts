@@ -219,6 +219,11 @@ export async function actualizarPropiedadDeAgente(
     ...galeriaLimpia,
   ]);
 
+  const estabaAprobada = propiedadActual.estado === EstadoPropiedad.APROBADA;
+  if (estabaAprobada) {
+    exigirTransicionValida(propiedadActual.estado, EstadoPropiedad.BORRADOR);
+  }
+
   const actualizada = await actualizarPropiedadBd(propiedadActual.id, {
     titulo: datos.titulo,
     imagenPrincipal: datos.imagenPrincipal,
@@ -231,6 +236,7 @@ export async function actualizarPropiedadDeAgente(
     tipoCambioAplicado,
     precioBob,
     fechaTipoCambio,
+    ...(estabaAprobada ? { estado: EstadoPropiedad.BORRADOR, fechaPublicacion: null } : {}),
   });
 
   for (const urlAnterior of imagenesAnteriores) {
@@ -242,6 +248,16 @@ export async function actualizarPropiedadDeAgente(
   return mapearPropiedadGestion(actualizada);
 }
 
+async function limpiarImagenesPropiedad(propiedad: PropiedadGestionBd): Promise<void> {
+  const todasLasImagenes = [
+    ...(propiedad.imagenPrincipal ? [propiedad.imagenPrincipal] : []),
+    ...propiedad.imagenes.map((img) => img.url),
+  ];
+  for (const url of todasLasImagenes) {
+    await eliminarImagenLocalSiAplica(url);
+  }
+}
+
 export async function eliminarPropiedadDeAgente(
   propiedadId: string,
   agenteId: string
@@ -250,13 +266,21 @@ export async function eliminarPropiedadDeAgente(
   exigirPropiedadEditable(propiedadActual.estado, 'eliminar');
 
   await eliminarPropiedadBd(propiedadActual.id);
-  const todasLasImagenes = [
-    ...(propiedadActual.imagenPrincipal ? [propiedadActual.imagenPrincipal] : []),
-    ...propiedadActual.imagenes.map((img) => img.url),
-  ];
-  for (const url of todasLasImagenes) {
-    await eliminarImagenLocalSiAplica(url);
+  await limpiarImagenesPropiedad(propiedadActual);
+}
+
+/**
+ * Permite al Supervisor eliminar cualquier propiedad independientemente de su estado
+ * (incluyendo propiedades EN_REVISION o APROBADAS) y limpia sus fotografías asociadas.
+ */
+export async function eliminarPropiedadPorSupervisor(propiedadId: string): Promise<void> {
+  const propiedadActual = await buscarPropiedadPorIdBd(propiedadId);
+  if (!propiedadActual) {
+    throw new ErrorNoEncontrado('La propiedad solicitada no existe.');
   }
+
+  await eliminarPropiedadBd(propiedadActual.id);
+  await limpiarImagenesPropiedad(propiedadActual);
 }
 
 export async function enviarPropiedadARevision(

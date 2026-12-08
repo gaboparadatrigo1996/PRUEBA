@@ -1,4 +1,13 @@
-import { ArrowLeft, Calendar, CheckCircle2, MapPin, TrendingUp, User } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  MapPin,
+  Pencil,
+  ShieldCheck,
+  TrendingUp,
+  User,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +20,7 @@ import {
   formatearPrecioUsd,
   formatearUbicacion,
 } from '@/librerias/formato';
+import { obtenerSesion } from '@/librerias/sesion';
 import { obtenerDetallePropiedadPublica } from '@/servicios/servicio-propiedades';
 import { esquemaIdUuid } from '@/validaciones/comunes';
 
@@ -60,11 +70,14 @@ export async function generateMetadata({ params }: PropiedadesPaginaDetalle): Pr
 
 export default async function PaginaDetallePropiedadPublica({ params }: PropiedadesPaginaDetalle) {
   const { id } = await params;
-  const propiedad = await cargarPropiedadAprobada(id);
+  const [propiedad, sesion] = await Promise.all([cargarPropiedadAprobada(id), obtenerSesion()]);
 
   if (!propiedad) {
     notFound();
   }
+
+  const esAgentePropietario = sesion?.rol === 'AGENTE' && sesion.id === propiedad.agente.id;
+  const esSupervisor = sesion?.rol === 'SUPERVISOR';
 
   return (
     <main
@@ -245,6 +258,26 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
               Esta ficha fue revisada y aprobada por el equipo de supervisión antes de su
               publicación en el portal.
             </p>
+
+            {esAgentePropietario ? (
+              <Link
+                href={`/panel/agente/${propiedad.id}/editar`}
+                className="mt-4 inline-flex min-h-[2.625rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Editar mi propiedad</span>
+              </Link>
+            ) : null}
+
+            {esSupervisor ? (
+              <Link
+                href={`/panel/supervisor/${propiedad.id}`}
+                className="mt-4 inline-flex min-h-[2.625rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Gestionar o eliminar en panel</span>
+              </Link>
+            ) : null}
           </section>
         </aside>
       </div>

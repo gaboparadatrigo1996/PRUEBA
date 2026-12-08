@@ -6,7 +6,7 @@ import { notFound, redirect } from 'next/navigation';
 import { FormularioPropiedad } from '@/componentes/propiedades/formulario-propiedad';
 import { InsigniaEstado } from '@/componentes/ui/insignia-estado';
 import { ErrorNoAutorizado, ErrorNoEncontrado } from '@/librerias/errores';
-import { puedeEditarOEliminarPropiedad } from '@/librerias/maquina-estados';
+import { puedeEditarPropiedadAgente } from '@/librerias/maquina-estados';
 import { obtenerSesion } from '@/librerias/sesion';
 import { obtenerCatalogoCategorias } from '@/servicios/servicio-categorias';
 import { obtenerDetallePropiedadDelAgente } from '@/servicios/servicio-propiedades';
@@ -52,7 +52,7 @@ export default async function PaginaEditarPropiedad({ params }: PropiedadesPagin
     throw error;
   }
 
-  if (!puedeEditarOEliminarPropiedad(propiedad.estado)) {
+  if (!puedeEditarPropiedadAgente(propiedad.estado)) {
     return (
       <main
         id="contenido-principal"
@@ -67,12 +67,11 @@ export default async function PaginaEditarPropiedad({ params }: PropiedadesPagin
             <InsigniaEstado estado={propiedad.estado} />
           </div>
           <h1 className="mt-4 font-serif text-2xl font-semibold text-[#1c1917]">
-            Esta propiedad no puede editarse actualmente
+            Esta propiedad está en revisión
           </h1>
           <p className="mt-2 text-sm text-[#57534e]">
-            Solo es posible editar propiedades en estado <strong>Borrador</strong> o{' '}
-            <strong>Devuelta</strong>. «{propiedad.titulo}» se encuentra bloqueada en su estado
-            actual.
+            «{propiedad.titulo}» se encuentra en evaluación por un supervisor y no puede editarse
+            hasta que se emita un dictamen.
           </p>
           <Link
             href="/panel/agente"

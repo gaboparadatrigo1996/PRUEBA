@@ -236,6 +236,8 @@ export async function actualizarPropiedadBd(
     tipoCambioAplicado: Prisma.Decimal;
     precioBob: Prisma.Decimal;
     fechaTipoCambio: Date;
+    estado?: EstadoPropiedad;
+    fechaPublicacion?: Date | null;
   }
 ): Promise<PropiedadGestionBd> {
   const { imagenesGaleria, ...camposPropiedad } = datos;

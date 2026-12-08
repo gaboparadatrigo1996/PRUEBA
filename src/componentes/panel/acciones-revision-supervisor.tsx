@@ -1,10 +1,11 @@
 'use client';
 
-import { AlertCircle, CheckCircle2, ExternalLink, Loader2, RotateCcw } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, Loader2, RotateCcw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 
+import { BotonEliminarPropiedadSupervisor } from '@/componentes/panel/boton-eliminar-propiedad-supervisor';
 import { InsigniaEstado } from '@/componentes/ui/insignia-estado';
 import { NotificacionEstado } from '@/componentes/ui/notificacion-estado';
 import { combinarClases } from '@/librerias/clases';
@@ -13,11 +14,13 @@ import { esquemaAprobarPropiedad, esquemaDevolverPropiedad } from '@/validacione
 
 interface PropiedadesAccionesRevisionSupervisor {
   propiedadId: string;
+  tituloPropiedad: string;
   estadoInicial: EstadoPropiedad;
 }
 
 export function AccionesRevisionSupervisor({
   propiedadId,
+  tituloPropiedad,
   estadoInicial,
 }: PropiedadesAccionesRevisionSupervisor) {
   const router = useRouter();
@@ -344,6 +347,27 @@ export function AccionesRevisionSupervisor({
           </form>
         </>
       )}
+
+      {/* Acción administrativa exclusiva del supervisor: eliminación en cualquier estado */}
+      <section className="rounded-3xl border border-[#fecaca] bg-white p-6 shadow-xs">
+        <div className="flex items-center gap-2">
+          <Trash2 className="h-4 w-4 text-[#b91c1c]" aria-hidden="true" />
+          <h2 className="font-serif text-base font-semibold text-[#1c1917]">Eliminar propiedad</h2>
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-[#57534e]">
+          Como supervisor puedes eliminar permanentemente esta propiedad en cualquier estado,
+          incluidas sus fotografías e historial de revisión.
+        </p>
+        <div className="mt-4">
+          <BotonEliminarPropiedadSupervisor
+            propiedadId={propiedadId}
+            tituloPropiedad={tituloPropiedad}
+            estadoPropiedad={estadoActual}
+            variante="panel"
+            redirigirA="/panel/supervisor?aviso=eliminada"
+          />
+        </div>
+      </section>
     </div>
   );
 }

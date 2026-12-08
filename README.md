@@ -44,23 +44,24 @@ La aplicación contempla **tres perfiles** diferenciados y **no cuenta con regis
 
 - Accede a `/panel/agente` y visualiza **exclusivamente sus propias propiedades**, con contadores y filtros por estado (`BORRADOR`, `EN_REVISION`, `DEVUELTA`, `APROBADA`).
 - Crea propiedades en `/panel/agente/nueva` en estado `BORRADOR`, con vista previa en vivo del equivalente en Bs y soporte dual para imagen principal (**subida de archivo** JPEG/PNG/WebP o **URL HTTPS**).
-- Edita o elimina (previa confirmación en `<dialog>` nativo) únicamente propiedades en `BORRADOR` o `DEVUELTA`.
+- Edita sus propiedades en `BORRADOR`, `DEVUELTA` o `APROBADA` (al editar una propiedad publicada vuelve automáticamente a `BORRADOR` para pasar nueva revisión editorial antes de republicarse) y elimina (previa confirmación en `<dialog>` nativo) propiedades propias en `BORRADOR` o `DEVUELTA`.
 - Visualiza de forma destacada las **observaciones del supervisor** en propiedades `DEVUELTA`, corrige los datos y reenvía a revisión.
 
 ### 3. Supervisor (`SUPERVISOR`)
 
 - Accede a `/panel/supervisor` con pestañas de cápsula deslizante flotante (y botones táctiles en celular) para gestionar la bandeja de propiedades `EN_REVISION`, consultar el historial completo de dictámenes (`/panel/supervisor?vista=historial`), administrar categorías (`/panel/supervisor/categorias`), gestionar el equipo interno (`/panel/supervisor/usuarios`: alta de agentes/supervisores, cambio de contraseña y activación/revocación inmediata) y consultar la consola interactiva **API Swagger** (`/api-docs`).
 - Inspecciona la ficha completa con galería interactiva e historial previo en `/panel/supervisor/[id]`.
-- **Aprueba** la publicación (el servidor asigna automáticamente `fecha_publicacion` y registra el dictamen en `revisiones` de forma atómica) o **devuelve** con observaciones obligatorias para que el agente corrija y reenvíe.
+- **Aprueba** la publicación (el servidor asigna automáticamente `fecha_publicacion` y registra el dictamen en `revisiones` de forma atómica), **devuelve** con observaciones obligatorias o **elimina** propiedades en cualquier estado (incluidas publicadas o en revisión) con limpieza automática de fotografías.
 
 ### Máquina de estados
 
 ```text
 BORRADOR ──(Agente envía)──► EN_REVISION ──(Supervisor aprueba)──► APROBADA (pública + fecha_publicacion)
-   ▲                              │
-   │                              └──(Supervisor devuelve con observaciones)──► DEVUELTA
-   │                                                                               │
-   └─────────────────────────(Agente corrige y reenvía)────────────────────────────┘
+   ▲                              │                                    │
+   │                              ├──(Supervisor devuelve)──► DEVUELTA │
+   │                              │                              │     │
+   │                              └────(Agente corrige/reenvía)──┘     │
+   └────────────────────(Agente dueño edita publicada)─────────────────┘
 ```
 
 ---
@@ -87,7 +88,7 @@ Al ejecutar `pnpm semilla` (idempotente) se cargan **3 usuarios**, **6 categorí
 | **Validación**               | **Zod 4**                                                               | Fuente única de verdad para formularios del cliente, entradas HTTP (`body`, `params`, `query`), variables de entorno al arranque y respuesta JSON de la API externa BCB.                              |
 | **Estilos e interfaz**       | **Tailwind CSS 4** + componentes propios + **Modern Web Guidance**      | Sistema de diseño editorial propio (paleta travertino, esmeralda `#163832` y terracota `#9a4a1c`, tipografía _Fraunces_ + _Plus Jakarta Sans_) con accesibilidad WCAG AA.                             |
 | **Almacenamiento de imagen** | **Dual: URL HTTPS o subida validada (disco local / Vercel Blob)**       | Encapsulado en `servicio-almacenamiento.ts` con validación de _magic bytes_. En local persiste en `DIRECTORIO_SUBIDAS` (`/api/archivos/[nombre]`); en producción usa **Vercel Blob** (CDN HTTPS).     |
-| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 24 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
+| **Pruebas y calidad**        | **Vitest 5**, **ESLint 9**, **Prettier 3**, **pnpm 12**                 | Suite rápida de 26 pruebas unitarias/seguridad sin red externa, prohibición explícita de `any`, formateo automático y lockfile determinista con `pnpm`.                                               |
 | **Despliegue**               | **Vercel** + **Neon PostgreSQL** + **Vercel Blob**                      | Despliegue continuo desde GitHub con HTTPS automático (`Secure` cookies), PostgreSQL 16 gestionado en Neon (migraciones y semilla inicial vía `vercel.json`) y almacenamiento de objetos persistente. |
 
 ---
@@ -240,7 +241,7 @@ Durante el desarrollo se utilizó un flujo asistido por IA de forma transparente
 - **Cómo se verificaron todos los resultados:**
   - **Verificación real de contratos externos:** antes de codificar el servicio de tipo de cambio se consultó en vivo `https://apibcb.cucu.bo/api/v1/tc/oficial` para ajustar el esquema Zod al formato real `tc_oficial`.
   - **Compilación y análisis estático:** `pnpm formato:verificar`, `pnpm tipos` (`tsc --noEmit` estricto), `pnpm lint` (prohibiendo `any`) y `pnpm build` ejecutados al cierre de cada fase.
-  - **Pruebas automatizadas (`pnpm pruebas`):** 24 pruebas en Vitest sobre máquina de estados (todas las transiciones), servicio BCB (con mocks de reintento, respaldo y 503), validaciones Zod (incluyendo gestión interna de usuarios y categorías), JWT, autorización por rol, _magic bytes_ y límite de intentos.
+  - **Pruebas automatizadas (`pnpm pruebas`):** 26 pruebas en Vitest sobre máquina de estados (todas las transiciones, edición de publicadas y permisos por rol), servicio BCB (con mocks de reintento, respaldo y 503), validaciones Zod (incluyendo gestión interna de usuarios y categorías), JWT, autorización por rol, _magic bytes_ y límite de intentos.
   - **Pruebas de extremo a extremo y seguridad en vivo:** peticiones `curl` y recorridos en Chromium verificando 401/403/404/409, anti-IDOR entre agentes, revocación inmediata al desactivar cuentas, rechazo CSRF por origen cruzado, inspección visual de capturas y clonado limpio desde cero siguiendo `INSTALL.md`.
 
 ---

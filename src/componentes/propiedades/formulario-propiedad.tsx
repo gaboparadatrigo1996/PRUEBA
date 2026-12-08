@@ -413,7 +413,13 @@ export function FormularioPropiedad({
         return;
       }
 
-      router.push(`/panel/agente?aviso=${modo === 'crear' ? 'creada' : 'actualizada'}`);
+      const avisoDestino =
+        modo === 'crear'
+          ? 'creada'
+          : propiedadInicial?.estado === 'APROBADA'
+            ? 'reeditada'
+            : 'actualizada';
+      router.push(`/panel/agente?aviso=${avisoDestino}`);
       router.refresh();
     } catch {
       setErrorGeneral('No se pudo conectar con el servidor. Intenta nuevamente.');
@@ -463,6 +469,29 @@ export function FormularioPropiedad({
           </p>
         </div>
       </div>
+
+      {/* Aviso editorial cuando se edita una propiedad actualmente APROBADA */}
+      {modo === 'editar' && propiedadInicial?.estado === 'APROBADA' ? (
+        <section
+          aria-label="Aviso de edición de propiedad publicada"
+          className="rounded-2xl border border-[#fcd34d] bg-[#fffbeb] p-5 text-[#92400e] shadow-xs"
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#b45309]" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-bold tracking-wider uppercase">
+                Propiedad publicada actualmente en el portal
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-[#78350f]">
+                Por control editorial, al guardar cambios esta propiedad pasará a estado{' '}
+                <strong>Borrador</strong> (retirándose temporalmente del portal público) hasta que
+                un supervisor apruebe las modificaciones. También puedes usar{' '}
+                <strong>Guardar y enviar a revisión</strong> para remitirla de inmediato.
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* Observaciones destacadas cuando la propiedad fue DEVUELTA */}
       {ultimaObservacion ? (
@@ -1138,7 +1167,8 @@ export function FormularioPropiedad({
               )}
             </button>
 
-            {modo === 'editar' && propiedadInicial?.estado === 'DEVUELTA' ? (
+            {modo === 'editar' &&
+            (propiedadInicial?.estado === 'DEVUELTA' || propiedadInicial?.estado === 'APROBADA') ? (
               <button
                 type="button"
                 disabled={guardando || subiendoImagen}
@@ -1146,7 +1176,11 @@ export function FormularioPropiedad({
                 className="inline-flex w-full min-h-[2.875rem] items-center justify-center gap-2 rounded-xl border border-[#9a4a1c] bg-[#fef3eb] px-5 py-2.5 text-sm font-semibold text-[#9a4a1c] transition hover:bg-[#fde6d5] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
-                <span>Guardar y reenviar a revisión</span>
+                <span>
+                  {propiedadInicial.estado === 'APROBADA'
+                    ? 'Guardar y enviar a revisión'
+                    : 'Guardar y reenviar a revisión'}
+                </span>
               </button>
             ) : null}
 

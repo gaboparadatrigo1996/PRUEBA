@@ -423,7 +423,9 @@ export function construirEspecificacionOpenApi() {
         },
         put: {
           tags: ['Propiedades (Agente)'],
-          summary: 'Editar propiedad propia en estado BORRADOR o DEVUELTA',
+          summary: 'Editar propiedad propia en BORRADOR, DEVUELTA o APROBADA',
+          description:
+            'Actualiza la propiedad del agente dueño. Si estaba APROBADA vuelve automáticamente a BORRADOR (con fechaPublicacion nula) para requerir nueva aprobación de supervisión.',
           security: [{ cookieSesion: [] }],
           parameters: [
             { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
@@ -439,20 +441,27 @@ export function construirEspecificacionOpenApi() {
           responses: {
             '200': { description: 'Propiedad actualizada y precioBob recalculado en servidor.' },
             '403': { description: 'No pertenece al agente autenticado.' },
-            '409': { description: 'No editable en estado EN_REVISION o APROBADA.' },
+            '409': { description: 'No editable mientras se encuentra en estado EN_REVISION.' },
           },
         },
         delete: {
           tags: ['Propiedades (Agente)'],
-          summary: 'Eliminar propiedad propia en estado BORRADOR o DEVUELTA',
+          summary:
+            'Eliminar propiedad (Agente dueño en BORRADOR/DEVUELTA o Supervisor en cualquier estado)',
+          description:
+            'Un Agente solo puede eliminar propiedades propias en BORRADOR o DEVUELTA. Un Supervisor puede eliminar cualquier propiedad en cualquier estado (incluidas EN_REVISION y APROBADAS) junto con sus imágenes asociadas.',
           security: [{ cookieSesion: [] }],
           parameters: [
             { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
           ],
           responses: {
-            '200': { description: 'Propiedad y archivos locales huérfanos eliminados.' },
+            '200': { description: 'Propiedad y archivos asociados eliminados.' },
             '403': { description: 'No pertenece al agente autenticado.' },
-            '409': { description: 'No puede eliminarse en estado EN_REVISION o APROBADA.' },
+            '404': { description: 'Propiedad no encontrada.' },
+            '409': {
+              description:
+                'Un Agente no puede eliminar propiedades en EN_REVISION o APROBADA (solo Supervisor).',
+            },
           },
         },
       },

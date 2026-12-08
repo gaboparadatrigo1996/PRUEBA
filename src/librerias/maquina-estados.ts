@@ -9,13 +9,13 @@ import type { EstadoPropiedad } from '@/tipos/dominio';
  * - EN_REVISION  -> APROBADA    (aprobación del supervisor; asigna fecha_publicacion)
  * - EN_REVISION  -> DEVUELTA    (devolución del supervisor con observaciones obligatorias)
  * - DEVUELTA     -> EN_REVISION (reenvío del agente tras corregir observaciones)
- * - APROBADA     -> (estado terminal; no admite transiciones)
+ * - APROBADA     -> BORRADOR    (edición por el agente dueño; retira publicación hasta nueva revisión)
  */
 const TRANSICIONES_PERMITIDAS: Record<EstadoPropiedad, readonly EstadoPropiedad[]> = {
   BORRADOR: ['EN_REVISION'],
   EN_REVISION: ['APROBADA', 'DEVUELTA'],
   DEVUELTA: ['EN_REVISION'],
-  APROBADA: [],
+  APROBADA: ['BORRADOR'],
 };
 
 const ETIQUETAS_ESTADO: Record<EstadoPropiedad, string> = {
@@ -47,17 +47,43 @@ export function exigirTransicionValida(
   }
 }
 
-export function puedeEditarOEliminarPropiedad(estado: EstadoPropiedad): boolean {
+/**
+ * Un agente dueño puede editar sus propiedades en Borrador, Devuelta o Aprobada
+ * (en Aprobada vuelve automáticamente a Borrador para pasar nueva revisión editorial).
+ * Solo queda bloqueada mientras está En revisión.
+ */
+export function puedeEditarPropiedadAgente(estado: EstadoPropiedad): boolean {
+  return estado === 'BORRADOR' || estado === 'DEVUELTA' || estado === 'APROBADA';
+}
+
+/**
+ * Un agente dueño solo puede eliminar propiedades que aún no están en revisión ni aprobadas.
+ * La eliminación en cualquier estado (incluidas aprobadas y en revisión) corresponde al supervisor.
+ */
+export function puedeEliminarPropiedadAgente(estado: EstadoPropiedad): boolean {
   return estado === 'BORRADOR' || estado === 'DEVUELTA';
+}
+
+export function puedeEditarOEliminarPropiedad(estado: EstadoPropiedad): boolean {
+  return puedeEliminarPropiedadAgente(estado);
 }
 
 export function exigirPropiedadEditable(
   estado: EstadoPropiedad,
   accion: 'editar' | 'eliminar'
 ): void {
-  if (!puedeEditarOEliminarPropiedad(estado)) {
+  if (accion === 'editar') {
+    if (!puedeEditarPropiedadAgente(estado)) {
+      throw new ErrorConflictoEstado(
+        `No se puede editar una propiedad en estado «${obtenerEtiquetaEstado(estado)}» mientras un supervisor la está evaluando.`
+      );
+    }
+    return;
+  }
+
+  if (!puedeEliminarPropiedadAgente(estado)) {
     throw new ErrorConflictoEstado(
-      `No se puede ${accion} una propiedad en estado «${obtenerEtiquetaEstado(estado)}». Solo es posible en estado Borrador o Devuelta.`
+      `No se puede eliminar una propiedad en estado «${obtenerEtiquetaEstado(estado)}» desde el rol de agente. Solo es posible en Borrador o Devuelta; un supervisor puede eliminarla en cualquier estado.`
     );
   }
 }

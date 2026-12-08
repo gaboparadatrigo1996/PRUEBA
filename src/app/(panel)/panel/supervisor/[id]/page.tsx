@@ -204,7 +204,11 @@ export default async function PaginaDetalleRevisionSupervisor({
 
         {/* Columna derecha fija: dictamen del supervisor */}
         <aside className="lg:sticky lg:top-32 lg:col-span-4">
-          <AccionesRevisionSupervisor propiedadId={propiedad.id} estadoInicial={propiedad.estado} />
+          <AccionesRevisionSupervisor
+            propiedadId={propiedad.id}
+            tituloPropiedad={propiedad.titulo}
+            estadoInicial={propiedad.estado}
+          />
         </aside>
       </div>
     </main>
