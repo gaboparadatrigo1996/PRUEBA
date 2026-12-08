@@ -249,8 +249,6 @@ Durante el desarrollo se utilizó un flujo asistido por IA de forma transparente
 
 ## Qué mejorarías con más tiempo
 
-_(Las mejoras de galería múltiple ordenable, gestión de categorías y equipo interno para supervisores, buscador flotante, cápsulas deslizantes, selectores estilizados, Swagger/OpenAPI en `/api-docs` y pipeline CI en GitHub Actions ya fueron implementadas en la Fase 13.)_
-
 1. **Almacenamiento distribuido (Redis / Upstash) para límite de intentos y caché:** compartir el contador de intentos de inicio de sesión y la caché breve del tipo de cambio entre todas las instancias serverless de producción.
 2. **Notificaciones automáticas por correo electrónico (Resend / SMTP):** avisar al agente en tiempo real cuando una propiedad es aprobada o devuelta con observaciones.
 3. **Pruebas E2E Playwright en GitHub Actions:** complementar el workflow `.github/workflows/ci.yml` actual con recorridos automatizados de navegador sobre un servicio PostgreSQL efímero.
