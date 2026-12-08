@@ -1,6 +1,7 @@
-import { Building2, LayoutDashboard, Lock, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, Lock, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
+import { LogoMarca } from '@/componentes/compartidos/logo-marca';
 import type { UsuarioSesion } from '@/librerias/sesion';
 import { obtenerRutaPanelPorRol } from '@/librerias/sesion';
 
@@ -17,20 +18,21 @@ export function CabeceraPublica({ sesion, tipoCambioVigente }: PropiedadesCabece
   const rutaPanel = sesion ? obtenerRutaPanelPorRol(sesion.rol) : '/ingresar';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#d6d3cd] bg-[#f8f6f1]/95 backdrop-blur-sm">
+    <header className="barra-flotante-gpu sticky top-0 z-30 border-b border-[#d6d3cd] bg-[#f8f6f1]/92 backdrop-blur-[8px]">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-5">
-          <Link href="/propiedades" className="group inline-flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#163832] text-white transition group-hover:bg-[#0f2924] sm:h-10 sm:w-10">
-              <Building2 className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate font-serif text-lg leading-tight font-semibold tracking-tight text-[#1c1917]">
-                InmoAndes
-              </span>
-              <span className="hidden text-xs font-medium text-[#57534e] sm:block">
-                Propiedades verificadas · Bolivia
-              </span>
+          <Link
+            href="/propiedades"
+            aria-label="InmoAndes — Ir al catálogo público"
+            className="group inline-flex min-w-0 items-center gap-3"
+          >
+            <LogoMarca
+              prioritaria
+              className="h-9 transition-transform duration-200 group-hover:scale-[1.02] sm:h-11"
+            />
+            <span className="hidden h-7 w-px bg-[#d6d3cd] sm:block" aria-hidden="true" />
+            <span className="hidden text-xs font-medium text-[#57534e] sm:block">
+              Propiedades verificadas · Bolivia
             </span>
           </Link>
 
