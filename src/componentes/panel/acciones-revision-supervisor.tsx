@@ -16,12 +16,18 @@ interface PropiedadesAccionesRevisionSupervisor {
   propiedadId: string;
   tituloPropiedad: string;
   estadoInicial: EstadoPropiedad;
+  rutaVolver?: string;
+  etiquetaVolver?: string;
+  rutaDespuesEliminar?: string;
 }
 
 export function AccionesRevisionSupervisor({
   propiedadId,
   tituloPropiedad,
   estadoInicial,
+  rutaVolver = '/panel/supervisor',
+  etiquetaVolver = 'Volver a la bandeja de revisión',
+  rutaDespuesEliminar = '/panel/supervisor?aviso=eliminada',
 }: PropiedadesAccionesRevisionSupervisor) {
   const router = useRouter();
   const refObservacionesDevolver = useRef<HTMLTextAreaElement>(null);
@@ -189,10 +195,10 @@ export function AccionesRevisionSupervisor({
               </Link>
             ) : null}
             <Link
-              href="/panel/supervisor"
+              href={rutaVolver}
               className="inline-flex min-h-[2.625rem] items-center justify-center rounded-xl border border-[#78716c] bg-white px-4 py-2 text-sm font-semibold text-[#1c1917] transition hover:bg-[#f1ede4]"
             >
-              Volver a la bandeja de revisión
+              {etiquetaVolver}
             </Link>
           </div>
         </section>
@@ -364,7 +370,7 @@ export function AccionesRevisionSupervisor({
             tituloPropiedad={tituloPropiedad}
             estadoPropiedad={estadoActual}
             variante="panel"
-            redirigirA="/panel/supervisor?aviso=eliminada"
+            redirigirA={rutaDespuesEliminar}
           />
         </div>
       </section>

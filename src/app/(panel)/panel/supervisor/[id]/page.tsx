@@ -23,6 +23,7 @@ import {
   formatearTelefonoMostrar,
   formatearUbicacion,
 } from '@/librerias/formato';
+import { obtenerPrimerParametroUrl } from '@/librerias/parametros-url';
 import { obtenerSesion } from '@/librerias/sesion';
 import { obtenerDetallePropiedadParaSupervisor } from '@/servicios/servicio-revisiones';
 import { esquemaIdUuid } from '@/validaciones/comunes';
@@ -36,10 +37,15 @@ export const metadata: Metadata = {
 
 interface PropiedadesDetalleSupervisor {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    vista?: string | string[];
+    decision?: string | string[];
+  }>;
 }
 
 export default async function PaginaDetalleRevisionSupervisor({
   params,
+  searchParams,
 }: PropiedadesDetalleSupervisor) {
   const sesion = await obtenerSesion();
   if (!sesion) {
@@ -49,11 +55,34 @@ export default async function PaginaDetalleRevisionSupervisor({
     redirect('/acceso-denegado');
   }
 
-  const { id } = await params;
+  const [{ id }, parametrosBusqueda] = await Promise.all([params, searchParams]);
   const idValidado = esquemaIdUuid.safeParse(id);
   if (!idValidado.success) {
     notFound();
   }
+
+  const desdeHistorial = obtenerPrimerParametroUrl(parametrosBusqueda.vista) === 'historial';
+  const decisionCruda = obtenerPrimerParametroUrl(parametrosBusqueda.decision);
+  const decisionValida =
+    decisionCruda === 'APROBADA' || decisionCruda === 'DEVUELTA' ? decisionCruda : undefined;
+
+  const rutaVolver = desdeHistorial
+    ? decisionValida
+      ? `/panel/supervisor?vista=historial&decision=${decisionValida}`
+      : '/panel/supervisor?vista=historial'
+    : '/panel/supervisor';
+
+  const etiquetaVolver = desdeHistorial
+    ? decisionValida === 'APROBADA'
+      ? 'Volver al historial de aprobadas'
+      : decisionValida === 'DEVUELTA'
+        ? 'Volver al historial de devueltas'
+        : 'Volver al historial revisado'
+    : 'Volver a la bandeja de supervisión';
+
+  const rutaDespuesEliminar = desdeHistorial
+    ? `${rutaVolver}&aviso=eliminada`
+    : '/panel/supervisor?aviso=eliminada';
 
   let propiedad;
   try {
@@ -69,11 +98,11 @@ export default async function PaginaDetalleRevisionSupervisor({
     <main id="contenido-principal" tabIndex={-1} className="space-y-6 focus:outline-none">
       <div>
         <Link
-          href="/panel/supervisor"
+          href={rutaVolver}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534e] transition hover:text-[#163832]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Volver a la bandeja de supervisión</span>
+          <span>{etiquetaVolver}</span>
         </Link>
       </div>
 
@@ -213,6 +242,9 @@ export default async function PaginaDetalleRevisionSupervisor({
             propiedadId={propiedad.id}
             tituloPropiedad={propiedad.titulo}
             estadoInicial={propiedad.estado}
+            rutaVolver={rutaVolver}
+            etiquetaVolver={etiquetaVolver}
+            rutaDespuesEliminar={rutaDespuesEliminar}
           />
         </aside>
       </div>

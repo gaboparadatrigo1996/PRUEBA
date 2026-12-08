@@ -340,7 +340,7 @@ export default async function PaginaDetallePropiedadPublica({ params }: Propieda
 
             {esSupervisor ? (
               <Link
-                href={`/panel/supervisor/${propiedad.id}`}
+                href={`/panel/supervisor/${propiedad.id}?vista=historial`}
                 className="mt-4 inline-flex min-h-[2.625rem] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#163832] transition hover:bg-[#f1ede4]"
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />

@@ -80,6 +80,11 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
 
   if (vista === 'historial') {
     const historial = await obtenerHistorialRevisiones(filtros);
+    const parametrosDetalleHistorial = new URLSearchParams({ vista: 'historial' });
+    if (filtros.decision) {
+      parametrosDetalleHistorial.set('decision', filtros.decision);
+    }
+    const sufijoDetalleHistorial = `?${parametrosDetalleHistorial.toString()}`;
 
     return (
       <main id="contenido-principal" tabIndex={-1} className="space-y-6 focus:outline-none">
@@ -104,6 +109,16 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
             <span>Ver pendientes ({resumen.pendientes})</span>
           </Link>
         </div>
+
+        {aviso === 'eliminada' ? (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-2xl border border-[#86efac] bg-[#f0fdf4] px-4 py-3 text-sm font-medium text-[#166534]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>La propiedad y sus fotografías asociadas fueron eliminadas correctamente.</span>
+          </div>
+        ) : null}
 
         {/* Resumen */}
         <section
@@ -201,7 +216,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
 
                       <h2 className="font-serif text-lg font-semibold text-[#1c1917]">
                         <Link
-                          href={`/panel/supervisor/${registro.propiedad.id}`}
+                          href={`/panel/supervisor/${registro.propiedad.id}${sufijoDetalleHistorial}`}
                           className="underline-offset-4 hover:text-[#163832] hover:underline"
                         >
                           {registro.propiedad.titulo}
@@ -243,7 +258,7 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
                     <div className="flex flex-wrap items-center gap-3">
                       <Link
-                        href={`/panel/supervisor/${registro.propiedad.id}`}
+                        href={`/panel/supervisor/${registro.propiedad.id}${sufijoDetalleHistorial}`}
                         aria-label={`Ver ficha completa: ${registro.propiedad.titulo}`}
                         className="font-semibold text-[#163832] underline-offset-4 hover:underline"
                       >

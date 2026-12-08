@@ -29,6 +29,12 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
 
   const esAgente = sesion.rol === 'AGENTE';
   const rutaInicioRol = esAgente ? '/panel/agente' : '/panel/supervisor';
+  const esDetallePropiedadSupervisor =
+    rutaActual.startsWith('/panel/supervisor/') &&
+    !rutaActual.startsWith('/panel/supervisor/categorias') &&
+    !rutaActual.startsWith('/panel/supervisor/usuarios');
+  const enSeccionRevisionSupervisor =
+    rutaActual === '/panel/supervisor' || esDetallePropiedadSupervisor;
 
   const enlacesRol: ElementoPestanaCapsula[] = esAgente
     ? [
@@ -55,11 +61,7 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
           href: '/panel/supervisor',
           etiqueta: 'Pendientes de revisión',
           etiquetaCorta: 'Pendientes',
-          activo:
-            (rutaActual === '/panel/supervisor' && vistaSupervisor !== 'historial') ||
-            (rutaActual.startsWith('/panel/supervisor/') &&
-              !rutaActual.startsWith('/panel/supervisor/categorias') &&
-              !rutaActual.startsWith('/panel/supervisor/usuarios')),
+          activo: enSeccionRevisionSupervisor && vistaSupervisor !== 'historial',
           icono: <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
         {
@@ -67,7 +69,7 @@ export function BarraNavegacionPanel({ sesion }: PropiedadesBarraNavegacionPanel
           href: '/panel/supervisor?vista=historial',
           etiqueta: 'Historial revisado',
           etiquetaCorta: 'Historial',
-          activo: rutaActual === '/panel/supervisor' && vistaSupervisor === 'historial',
+          activo: enSeccionRevisionSupervisor && vistaSupervisor === 'historial',
           icono: <History className="h-4 w-4 shrink-0" aria-hidden="true" />,
         },
         {
