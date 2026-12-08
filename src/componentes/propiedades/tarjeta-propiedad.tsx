@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
 import { InsigniaCategoria } from '@/componentes/ui/insignia-estado';
+import { combinarClases } from '@/librerias/clases';
 import {
   formatearFechaPublicacion,
   formatearPrecioBob,
@@ -23,7 +24,12 @@ export function TarjetaPropiedad({ propiedad, prioritaria = false }: Propiedades
   const hrefDetalle = `/propiedades/${propiedad.id}`;
 
   return (
-    <article className="tarjeta-interactiva group flex flex-col overflow-hidden rounded-2xl border border-[#d6d3cd] bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#163832]/50 hover:shadow-md">
+    <article
+      className={combinarClases(
+        'tarjeta-interactiva group flex flex-col overflow-hidden rounded-2xl border border-[#d6d3cd] bg-white shadow-xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#163832]/50 hover:shadow-md',
+        !prioritaria ? 'tarjeta-optimizada' : ''
+      )}
+    >
       <div className="relative">
         <ImagenPropiedad
           src={propiedad.imagenPrincipal}
@@ -34,7 +40,7 @@ export function TarjetaPropiedad({ propiedad, prioritaria = false }: Propiedades
         <div className="pointer-events-none absolute top-3 left-3">
           <InsigniaCategoria
             nombre={propiedad.categoria.nombre}
-            className="bg-white/95 shadow-xs backdrop-blur-xs"
+            className="bg-white/95 shadow-xs"
           />
         </div>
       </div>

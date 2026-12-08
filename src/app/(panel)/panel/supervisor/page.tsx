@@ -127,9 +127,11 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
           </div>
         </section>
 
-        {/* Filtros por decisión con cápsula deslizante */}
+        {/* Filtros por decisión con cápsula deslizante flotante */}
         <PestanasCapsula
           etiquetaAccesible="Filtrar historial por decisión"
+          flotanteAlDeslizar
+          nivelFlotante="secundario"
           elementos={[
             {
               clave: 'TODAS',
@@ -162,12 +164,15 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
           />
         ) : (
           <div className="space-y-3">
-            {historial.elementos.map((registro) => {
+            {historial.elementos.map((registro, indice) => {
               const fueAprobada = registro.decision === 'APROBADA';
               return (
                 <article
                   key={registro.id}
-                  className="rounded-2xl border border-[#d6d3cd] bg-white p-5 shadow-xs"
+                  className={combinarClases(
+                    'rounded-2xl border border-[#d6d3cd] bg-white p-5 shadow-xs',
+                    indice > 2 ? 'fila-panel-optimizada' : ''
+                  )}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1.5">
@@ -344,7 +349,10 @@ export default async function PaginaPanelSupervisor({ searchParams }: Propiedade
             return (
               <article
                 key={propiedad.id}
-                className="overflow-hidden rounded-2xl border border-[#d6d3cd] bg-white shadow-xs transition hover:border-[#163832]/50"
+                className={combinarClases(
+                  'overflow-hidden rounded-2xl border border-[#d6d3cd] bg-white shadow-xs transition-colors hover:border-[#163832]/50',
+                  indice > 1 ? 'fila-panel-optimizada' : ''
+                )}
               >
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   <div className="md:col-span-4 lg:col-span-3">

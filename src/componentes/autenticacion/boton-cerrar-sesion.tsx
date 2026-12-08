@@ -44,12 +44,14 @@ export function BotonCerrarSesion({ className }: PropiedadesBotonCerrarSesion) {
       {cerrando ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          <span>Cerrando sesión...</span>
+          <span className="sm:hidden">Saliendo...</span>
+          <span className="hidden sm:inline">Cerrando sesión...</span>
         </>
       ) : (
         <>
           <LogOut className="h-4 w-4" aria-hidden="true" />
-          <span>Cerrar sesión</span>
+          <span className="sm:hidden">Salir</span>
+          <span className="hidden sm:inline">Cerrar sesión</span>
         </>
       )}
     </button>

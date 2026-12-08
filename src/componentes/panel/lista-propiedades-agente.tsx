@@ -216,9 +216,11 @@ export function ListaPropiedadesAgente({
         />
       ) : null}
 
-      {/* Filtros por estado en URL con cápsula deslizante */}
+      {/* Filtros por estado en URL con cápsula deslizante flotante */}
       <PestanasCapsula
         etiquetaAccesible="Filtrar propiedades por estado"
+        flotanteAlDeslizar
+        nivelFlotante="secundario"
         elementos={FILTROS_ESTADO.map((item) => ({
           clave: item.clave ?? 'TODAS',
           href: item.clave ? `/panel/agente?estado=${item.clave}` : '/panel/agente',
@@ -274,7 +276,10 @@ export function ListaPropiedadesAgente({
             return (
               <article
                 key={propiedad.id}
-                className="overflow-hidden rounded-2xl border border-[#d6d3cd] bg-white shadow-xs transition hover:border-[#b9b2a7]"
+                className={combinarClases(
+                  'overflow-hidden rounded-2xl border border-[#d6d3cd] bg-white shadow-xs transition-colors hover:border-[#b9b2a7]',
+                  indice > 1 ? 'fila-panel-optimizada' : ''
+                )}
               >
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   <div className="md:col-span-4 lg:col-span-3">

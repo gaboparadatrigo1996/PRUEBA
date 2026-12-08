@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
   ImagePlus,
   Images,
   Link2,
@@ -20,10 +19,14 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { ImagenPropiedad } from '@/componentes/ui/imagen-propiedad';
 import { NotificacionEstado } from '@/componentes/ui/notificacion-estado';
+import {
+  SelectorEstilizado,
+  type OpcionSelectorEstilizado,
+} from '@/componentes/ui/selector-estilizado';
 import { combinarClases } from '@/librerias/clases';
 import {
   formatearFechaPublicacion,
@@ -111,6 +114,17 @@ export function FormularioPropiedad({
   const [errorSubida, setErrorSubida] = useState<string | null>(null);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
   const [guardando, setGuardando] = useState(false);
+
+  const opcionesCategorias = useMemo<OpcionSelectorEstilizado[]>(
+    () => [
+      { valor: '', etiqueta: 'Selecciona una categoría' },
+      ...categorias.map((categoria) => ({
+        valor: categoria.id,
+        etiqueta: categoria.nombre,
+      })),
+    ],
+    [categorias]
+  );
 
   // Si no llegó tipo de cambio pre-cargado del servidor, consulta la ruta interna /api/tipo-cambio
   useEffect(() => {
@@ -552,45 +566,28 @@ export function FormularioPropiedad({
                   *
                 </span>
               </label>
-              <div className="relative">
-                <select
-                  id="categoriaId"
-                  name="categoriaId"
-                  required
-                  value={categoriaId}
-                  onChange={(evento) => {
-                    const valor = evento.target.value;
-                    setCategoriaId(valor);
-                    setTocados((previo) => ({ ...previo, categoriaId: true }));
-                    validarCampo('categoriaId', {
-                      ...construirValoresActuales(),
-                      categoriaId: valor,
-                    });
-                  }}
-                  onBlur={() => marcarTocadoYValidar('categoriaId')}
-                  aria-invalid={tocados.categoriaId && errores.categoriaId ? 'true' : 'false'}
-                  aria-describedby={
-                    tocados.categoriaId && errores.categoriaId ? 'error-categoriaId' : undefined
-                  }
-                  className={combinarClases(
-                    'block w-full min-h-[2.875rem] appearance-none rounded-xl border bg-white py-2.5 pr-10 pl-3.5 text-sm text-[#1c1917]',
-                    tocados.categoriaId && errores.categoriaId
-                      ? 'border-[#b91c1c] bg-[#fef2f2]/40'
-                      : 'border-[#78716c] hover:border-[#163832]'
-                  )}
-                >
-                  <option value="">Selecciona una categoría</option>
-                  {categorias.map((categoria) => (
-                    <option key={categoria.id} value={categoria.id}>
-                      {categoria.nombre}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#57534e]"
-                  aria-hidden="true"
-                />
-              </div>
+              <SelectorEstilizado
+                id="categoriaId"
+                name="categoriaId"
+                requerido
+                valor={categoriaId}
+                alCambiar={(valor) => {
+                  setCategoriaId(valor);
+                  setTocados((previo) => ({ ...previo, categoriaId: true }));
+                  validarCampo('categoriaId', {
+                    ...construirValoresActuales(),
+                    categoriaId: valor,
+                  });
+                }}
+                alSalirFoco={() => marcarTocadoYValidar('categoriaId')}
+                opciones={opcionesCategorias}
+                placeholder="Selecciona una categoría"
+                invalido={Boolean(tocados.categoriaId && errores.categoriaId)}
+                ariaDescribedBy={
+                  tocados.categoriaId && errores.categoriaId ? 'error-categoriaId' : undefined
+                }
+                claseDisparador="min-h-[2.875rem] bg-white py-2.5"
+              />
               {tocados.categoriaId && errores.categoriaId ? (
                 <p
                   id="error-categoriaId"

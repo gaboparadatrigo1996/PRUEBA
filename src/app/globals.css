@@ -2,6 +2,7 @@
 
 :root {
   color-scheme: light;
+  interpolate-size: allow-keywords;
   --fondo: #f8f6f1;
   --fondo-sutil: #f1ede4;
   --superficie: #ffffff;
@@ -116,34 +117,121 @@ dialog::backdrop {
 .contenedor-buscador-pegajoso {
   container-type: scroll-state;
   container-name: buscador-pegajoso;
+  contain: layout style;
 }
 
-/* Transición fluida para la cápsula deslizante y modales solo cuando no hay reducción de movimiento */
+.barra-flotante-gpu {
+  contain: layout style;
+}
+
+/* Optimización de renderizado y aislamiento de reflujos en tarjetas fuera de pantalla (Modern Web Guidance) */
+.tarjeta-optimizada {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 26rem;
+}
+
+.fila-panel-optimizada {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 15rem;
+}
+
+@supports not (content-visibility: auto) {
+  .tarjeta-optimizada,
+  .fila-panel-optimizada {
+    contain: layout style paint;
+  }
+}
+
+/* Estilo progresivo nativo para cualquier <select> en navegadores con soporte `appearance: base-select` */
+@supports (appearance: base-select) {
+  .selector-nativo-sistema,
+  .selector-nativo-sistema::picker(select) {
+    appearance: base-select;
+  }
+
+  .selector-nativo-sistema::picker(select) {
+    background-color: rgb(255 255 255 / 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(214 211 205 / 0.85);
+    border-radius: 1rem;
+    padding: 0.375rem;
+    margin-top: 0.375rem;
+    color: var(--texto);
+    box-shadow: 0 20px 44px -16px rgb(22 56 50 / 0.28);
+    width: anchor-size(width);
+    opacity: 0;
+    transition:
+      display 180ms ease-out,
+      overlay 180ms ease-out,
+      opacity 180ms ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .selector-nativo-sistema:open::picker(select) {
+    opacity: 1;
+  }
+
+  .selector-nativo-sistema option {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+  }
+
+  .selector-nativo-sistema option:hover {
+    background-color: rgb(241 237 228 / 0.9);
+    color: var(--primario);
+  }
+
+  .selector-nativo-sistema option:checked {
+    font-weight: 600;
+    background-color: rgb(22 56 50 / 0.12);
+    color: var(--primario);
+  }
+}
+
+.selector-panel-flotante {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(120 113 108 / 0.35) transparent;
+}
+
+/* Transición fluida para la cápsula deslizante, selectores y modales solo cuando no hay reducción de movimiento */
 @media (prefers-reduced-motion: no-preference) {
   .capsula-deslizante-activa {
     transition:
-      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 180ms ease;
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms ease;
+  }
+
+  .selector-panel-flotante[data-direccion='abajo'] {
+    transform-origin: top center;
+    animation: abrir-desplegable-abajo 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .selector-panel-flotante[data-direccion='arriba'] {
+    transform-origin: bottom center;
+    animation: abrir-desplegable-arriba 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .transicion-entrada {
-    animation: aparecer-suave 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: aparecer-suave 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   dialog {
     transition:
       opacity 200ms ease-out,
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+      display 200ms,
+      overlay 200ms;
+    transition-behavior: allow-discrete;
   }
 
   dialog::backdrop {
     transition:
       opacity 200ms ease-out,
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+      display 200ms,
+      overlay 200ms;
+    transition-behavior: allow-discrete;
   }
 
   @starting-style {
@@ -155,6 +243,34 @@ dialog::backdrop {
     dialog::backdrop {
       opacity: 0;
     }
+
+    .selector-nativo-sistema:open::picker(select) {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes abrir-desplegable-abajo {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes abrir-desplegable-arriba {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -186,7 +302,8 @@ dialog::backdrop {
     outline: 2px solid Highlight;
   }
 
-  .capsula-deslizante {
+  .capsula-deslizante,
+  [role='option'][aria-selected='true'] {
     border: 2px solid Highlight;
   }
 
